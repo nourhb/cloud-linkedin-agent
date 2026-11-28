@@ -1723,5 +1723,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261128204550_225",
+    "startedAt": "2026-11-28T20:45:50.002Z",
+    "completedAt": "2026-11-28T20:46:16.514Z",
+    "status": "failed",
+    "topic": "What CI/CD actually means",
+    "category": "DevOps",
+    "contentType": "troubleshooting",
+    "generationAttempts": 3,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]
