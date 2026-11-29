@@ -1765,5 +1765,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261129230152_620",
+    "startedAt": "2026-11-29T23:01:52.548Z",
+    "completedAt": "2026-11-29T23:02:31.796Z",
+    "status": "failed",
+    "topic": "Linux file permissions explained",
+    "category": "Linux",
+    "contentType": "technical_explanation",
+    "generationAttempts": 4,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]

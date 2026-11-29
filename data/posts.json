@@ -3478,5 +3478,28 @@
     "generatedAt": "2026-11-29T21:10:04.362Z",
     "status": "failed",
     "contentHash": "ce34e489696f15069a887d5302812a419f371b28c7073e3e3671f82b2293a86a"
+  },
+  {
+    "id": "post_20261129230152_023",
+    "topic": "Linux file permissions explained",
+    "category": "Linux",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Understanding Linux file permissions is crucial for system security, yet a common mistake is underestimating their impact. Many teams apply permissions too broadly or too restrictively, creating either security vulnerabilities or operational bottlenecks.\n\nThe reality is that precise permission management prevents unauthorized access and ensures applications run smoothly. Linux assigns access rights to three entities: the user (owner), the group, and others. For each of these, you can define read (r), write (w), and execute (x) permissions.These permissions are often represented in octal notation, where each permission type (r, w, x) corresponds to a numeric value (4, 2, 1 respectively). For example, a common `chmod` setting like 755 means the owner has full read, write, and execute access (4+2+1=7), while the group and others have read and execute access (4+1=5).Properly configuring these permissions, whether for configuration files, scripts, or directories, is a fundamental skill in cloud computing and virtualization environments. It directly influences how secure and stable your Linux-based systems are.How do you approach ensuring consistent and secure file permissions across your Linux infrastructure?",
+    "hook": "Understanding Linux file permissions is crucial for system security, yet a common mistake is underestimating their impact. Many teams apply permissions too broadly or too restrictively, creating either security vulnerabilities or operational bottlenecks.",
+    "hashtags": [
+      "#Linux",
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudSecurity"
+    ],
+    "keywords": [
+      "linux",
+      "permissions",
+      "chmod"
+    ],
+    "generatedAt": "2026-11-29T23:01:52.548Z",
+    "status": "failed",
+    "contentHash": "d034fb456d87f97767c116c4f9c56b0fdaa6700ca3fd672c0c1d4dc8cddbdc94"
   }
 ]
