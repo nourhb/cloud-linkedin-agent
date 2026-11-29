@@ -1751,5 +1751,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261129211004_857",
+    "startedAt": "2026-11-29T21:10:04.362Z",
+    "completedAt": "2026-11-29T21:10:20.828Z",
+    "status": "failed",
+    "topic": "What is a hypervisor?",
+    "category": "Virtualization",
+    "contentType": "common_mistake",
+    "generationAttempts": 2,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]
