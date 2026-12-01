@@ -1779,5 +1779,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261201033516_738",
+    "startedAt": "2026-12-01T03:35:16.556Z",
+    "completedAt": "2026-12-01T03:35:49.857Z",
+    "status": "failed",
+    "topic": "Understanding the Linux filesystem hierarchy",
+    "category": "Linux",
+    "contentType": "question_discussion",
+    "generationAttempts": 4,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]

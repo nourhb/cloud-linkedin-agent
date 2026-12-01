@@ -3501,5 +3501,29 @@
     "generatedAt": "2026-11-29T23:01:52.548Z",
     "status": "failed",
     "contentHash": "d034fb456d87f97767c116c4f9c56b0fdaa6700ca3fd672c0c1d4dc8cddbdc94"
+  },
+  {
+    "id": "post_20261201033516_647",
+    "topic": "Understanding the Linux filesystem hierarchy",
+    "category": "Linux",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Understanding the Linux Filesystem Hierarchy Standard (FHS) is fundamental for anyone working with Linux, especially in cloud computing and virtualization environments.\n\nThe FHS defines the purpose and contents of directories found in Linux distributions, providing a consistent structure across systems. For instance, `/bin` contains essential user executable binaries, while `/sbin` holds system administration binaries. Configuration files live in `/etc`. Variable data, such as logs and spool files, are stored in `/var`. User applications and their libraries often reside under `/usr`, with optional or third-party software typically installed in `/opt`. Temporary files use `/tmp`. This standardization ensures that applications and scripts can reliably find resources and that system administrators can predict where to look for specific types of data. Knowing the FHS helps you diagnose issues faster, secure systems by understanding where sensitive data or binaries should be, and deploy applications correctly without violating system conventions. It's crucial for efficient infrastructure as code implementations and managing containerized applications, as container images often mirror this structure. Ignoring the Linux filesystem hierarchy can lead to disorganized deployments, security vulnerabilities, and difficult-to-debug problems in production. What's one common mistake you've seen or made when interacting with the Linux filesystem, especially concerning FHS adherence?",
+    "hook": "Understanding the Linux Filesystem Hierarchy Standard (FHS) is fundamental for anyone working with Linux, especially in cloud computing and virtualization environments.",
+    "hashtags": [
+      "#Linux",
+      "#CloudComputing",
+      "#Virtualization",
+      "#DevOps",
+      "#InfrastructureAsCode"
+    ],
+    "keywords": [
+      "linux",
+      "filesystem",
+      "fhs"
+    ],
+    "generatedAt": "2026-12-01T03:35:16.556Z",
+    "status": "failed",
+    "contentHash": "b7d7ed13def08002aef9bc4373875ece23c0e44812758c5d24f62cec5a7ba67e"
   }
 ]
