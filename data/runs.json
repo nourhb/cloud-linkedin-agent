@@ -1793,5 +1793,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261201073422_226",
+    "startedAt": "2026-12-01T07:34:22.046Z",
+    "completedAt": "2026-12-01T07:34:51.261Z",
+    "status": "failed",
+    "topic": "Kubernetes Ingress",
+    "category": "Kubernetes",
+    "contentType": "troubleshooting",
+    "generationAttempts": 3,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]

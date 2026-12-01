@@ -3525,5 +3525,28 @@
     "generatedAt": "2026-12-01T03:35:16.556Z",
     "status": "failed",
     "contentHash": "b7d7ed13def08002aef9bc4373875ece23c0e44812758c5d24f62cec5a7ba67e"
+  },
+  {
+    "id": "post_20261201073422_902",
+    "topic": "Kubernetes Ingress",
+    "category": "Kubernetes",
+    "contentType": "troubleshooting",
+    "difficulty": "intermediate",
+    "content": "Many teams encounter unexpected routing issues when setting up external access to their applications in Kubernetes, often pointing to Ingress misconfigurations.\n\nKubernetes Ingress provides an API object to manage external access to services in a cluster, typically HTTP/S. It's not a service proxy itself, but rather a collection of rules that allow an Ingress Controller to route traffic. A common mistake is assuming Ingress *is* the controller. The controller (like NGINX Ingress Controller or Traefik) watches the Ingress resource and configures an edge router based on its rules. Without a running Ingress Controller, your Ingress resources are just definitions that won't actually route any traffic. For instance, if you define an Ingress resource for the application hostname pointing to a service, but haven't deployed an Ingress Controller or exposed its service (often a LoadBalancer type) externally, requests to that hostname will never reach your application. You need both the Ingress resource *and* a properly deployed and exposed Ingress Controller to enable external routing. Always confirm your Ingress Controller is deployed, healthy, and accessible from outside the cluster. Verify its service type (e.g., LoadBalancer for cloud providers) matches your environment's requirements for external exposure. This fundamental check can save significant troubleshooting time for Kubernetes networking. What's one common Ingress routing challenge your team has successfully overcome?",
+    "hook": "Many teams encounter unexpected routing issues when setting up external access to their applications in Kubernetes, often pointing to Ingress misconfigurations.",
+    "hashtags": [
+      "#Kubernetes",
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "kubernetes",
+      "ingress",
+      "routing"
+    ],
+    "generatedAt": "2026-12-01T07:34:22.046Z",
+    "status": "failed",
+    "contentHash": "2299a41549fca7b56fb852e10057bc288c75db52e9c079e54789e6f345defc6b"
   }
 ]
