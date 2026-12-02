@@ -1807,5 +1807,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261202113555_561",
+    "startedAt": "2026-12-02T11:35:55.463Z",
+    "completedAt": "2026-12-02T11:36:11.495Z",
+    "status": "failed",
+    "topic": "Azure Virtual Machines fundamentals",
+    "category": "Microsoft Azure",
+    "contentType": "architecture",
+    "generationAttempts": 2,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]

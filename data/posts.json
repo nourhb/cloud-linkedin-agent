@@ -3548,5 +3548,28 @@
     "generatedAt": "2026-12-01T07:34:22.046Z",
     "status": "failed",
     "contentHash": "2299a41549fca7b56fb852e10057bc288c75db52e9c079e54789e6f345defc6b"
+  },
+  {
+    "id": "post_20261202113555_267",
+    "topic": "Azure Virtual Machines fundamentals",
+    "category": "Microsoft Azure",
+    "contentType": "architecture",
+    "difficulty": "intermediate",
+    "content": "How do Azure Virtual Machines actually fit together within cloud infrastructure?\n\nWhen you provision a cloud compute instance, understanding the underlying architecture prevents unexpected downtime and performance bottlenecks. An Azure virtual machine is not just a standalone file; it relies on a carefully bound set of resources including virtual networks, network interfaces, managed disks, and storage accounts. Every compute workload depends on how these components interact. For example, when configuring a production database vm, separating the operating system disk from the data disks ensures you can scale IOPS independently without risking OS stability. Attaching the compute instance to a dedicated subnet with proper network security groups controls inbound and outbound traffic effectively. Managing cloud infrastructure requires looking past the single instance and designing for the entire dependency tree. How does your team usually structure resource groups for complex virtual machine deployments?",
+    "hook": "How do Azure Virtual Machines actually fit together within cloud infrastructure?",
+    "hashtags": [
+      "#CloudComputing",
+      "#Virtualization",
+      "#CloudEngineer",
+      "#InfrastructureAsCode"
+    ],
+    "keywords": [
+      "azure",
+      "vm",
+      "compute"
+    ],
+    "generatedAt": "2026-12-02T11:35:55.463Z",
+    "status": "failed",
+    "contentHash": "0d82d4c0344d8f4690ab3e9055792288826f5ae4506169000b6debd4863abb15"
   }
 ]
