@@ -3571,5 +3571,28 @@
     "generatedAt": "2026-12-02T11:35:55.463Z",
     "status": "failed",
     "contentHash": "0d82d4c0344d8f4690ab3e9055792288826f5ae4506169000b6debd4863abb15"
+  },
+  {
+    "id": "post_20261203153801_434",
+    "topic": "Kubernetes Pods explained",
+    "category": "Kubernetes",
+    "contentType": "concept_breakdown",
+    "difficulty": "intermediate",
+    "content": "A Kubernetes pod is the smallest deployable unit you can create and manage inside a cluster.\n\nMany engineers new to container orchestration mistake pods for individual containers. In reality, a pod acts as a shared logical host for one or tightly coupled containers. Containers inside the same pod share a network namespace, meaning they communicate via localhost and can share local storage volumes seamlessly. For example, a web application container and a log-shipper sidecar container often run within the same pod to share local scratch space and network interfaces. Understanding this shared lifecycle helps you design better multi-container patterns without running into port conflicts or unintended storage isolation.",
+    "hook": "A Kubernetes pod is the smallest deployable unit you can create and manage inside a cluster.",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevOps",
+      "#CloudComputing",
+      "#Containers"
+    ],
+    "keywords": [
+      "kubernetes",
+      "pod",
+      "container"
+    ],
+    "generatedAt": "2026-12-03T15:38:01.330Z",
+    "status": "failed",
+    "contentHash": "4d9139c0a2007c293b03cc8adb4a12b5fe556241044d99a5f01f9a4a19296061"
   }
 ]

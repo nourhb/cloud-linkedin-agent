@@ -1832,5 +1832,19 @@
     "error": "Gemini request failed: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"status\":\"NOT_FOUND\"}}",
     "errorCategory": "UNKNOWN_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261203153801_400",
+    "startedAt": "2026-12-03T15:38:01.330Z",
+    "completedAt": "2026-12-03T15:38:07.254Z",
+    "status": "failed",
+    "topic": "Kubernetes Pods explained",
+    "category": "Kubernetes",
+    "contentType": "concept_breakdown",
+    "generationAttempts": 1,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]
