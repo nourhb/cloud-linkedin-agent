@@ -1846,5 +1846,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261203184116_809",
+    "startedAt": "2026-12-03T18:41:16.891Z",
+    "completedAt": "2026-12-03T18:41:37.780Z",
+    "status": "failed",
+    "topic": "Object storage explained",
+    "category": "Cloud Computing",
+    "contentType": "troubleshooting",
+    "generationAttempts": 2,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]

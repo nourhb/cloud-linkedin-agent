@@ -3594,5 +3594,27 @@
     "generatedAt": "2026-12-03T15:38:01.330Z",
     "status": "failed",
     "contentHash": "4d9139c0a2007c293b03cc8adb4a12b5fe556241044d99a5f01f9a4a19296061"
+  },
+  {
+    "id": "post_20261203184116_719",
+    "topic": "Object storage explained",
+    "category": "Cloud Computing",
+    "contentType": "troubleshooting",
+    "difficulty": "intermediate",
+    "content": "Object storage systems like AWS S3 use a flat address space instead of a traditional hierarchical file tree, which frequently catches teams off guard during cloud migrations.\n\nA common mistake when designing applications for cloud object storage is treating buckets like normal local directories. Because object storage relies on flat key naming conventions, creating nested folders actually appends the full path string to the object key name rather than allocating a real directory node. When an application attempts to list millions of keys using folder prefixes, performance drops sharply if proper pagination is missing.\n\nTo troubleshoot latency issues in object storage, check how your application queries keys and whether it handles eventual consistency correctly across regions. Ensure that prefixes have high cardinality to distribute read and write operations evenly across backend storage partitions.\n\nHow does your team handle large-scale key enumeration without running into performance bottlenecks?",
+    "hook": "Object storage systems like AWS S3 use a flat address space instead of a traditional hierarchical file tree, which frequently catches teams off guard during cloud migrations.",
+    "hashtags": [
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "object storage",
+      "s3",
+      "cloud"
+    ],
+    "generatedAt": "2026-12-03T18:41:16.891Z",
+    "status": "failed",
+    "contentHash": "fcdf21a55533db4c22d39416957bd652fc6977e0eead7fcbf635ff6e786471d8"
   }
 ]
