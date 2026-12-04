@@ -3616,5 +3616,28 @@
     "generatedAt": "2026-12-03T18:41:16.891Z",
     "status": "failed",
     "contentHash": "fcdf21a55533db4c22d39416957bd652fc6977e0eead7fcbf635ff6e786471d8"
+  },
+  {
+    "id": "post_20261204212319_024",
+    "topic": "Container image signing",
+    "category": "DevSecOps",
+    "contentType": "common_mistake",
+    "difficulty": "intermediate",
+    "content": "Container image signing is often skipped in CI/CD pipelines because pulling images from private registries feels secure enough.\n\nA common mistake in devsecops is trusting that a private container registry protects against compromised build agents or malicious tampering. If an attacker gains write access to your pipeline, they can replace an existing image tag with compromised code without changing the image name. The registry will happily serve the altered binary. Image signing solves this by cryptographically binding an identity to the container image artifact. Tools like Cosign or Notary allow you to generate a private key during the build stage to sign the manifest. Kubernetes admission controllers can then verify that signature before allowing any pod to schedule. If the signature is missing or invalid, the deployment is blocked automatically. This adds a mandatory verification gate that protects production environments from supply chain tampering. How does your organization verify the integrity of container images before they reach production?",
+    "hook": "Container image signing is often skipped in CI/CD pipelines because pulling images from private registries feels secure enough.",
+    "hashtags": [
+      "#DevSecOps",
+      "#Docker",
+      "#Kubernetes",
+      "#CloudSecurity"
+    ],
+    "keywords": [
+      "image signing",
+      "devsecops",
+      "security"
+    ],
+    "generatedAt": "2026-12-04T21:23:19.671Z",
+    "status": "failed",
+    "contentHash": "245d54b8638b7619da904fd874ddae4ae22c8db458daf040b56627a2487ecf45"
   }
 ]

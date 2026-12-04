@@ -1860,5 +1860,19 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261204212319_980",
+    "startedAt": "2026-12-04T21:23:19.671Z",
+    "completedAt": "2026-12-04T21:23:39.993Z",
+    "status": "failed",
+    "topic": "Container image signing",
+    "category": "DevSecOps",
+    "contentType": "common_mistake",
+    "generationAttempts": 3,
+    "publicationAttempts": 1,
+    "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
+    "errorCategory": "LINKEDIN_AUTH_ERROR",
+    "dryRun": false
   }
 ]
