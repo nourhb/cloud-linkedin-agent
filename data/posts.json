@@ -3639,5 +3639,28 @@
     "generatedAt": "2026-12-04T21:23:19.671Z",
     "status": "failed",
     "contentHash": "245d54b8638b7619da904fd874ddae4ae22c8db458daf040b56627a2487ecf45"
+  },
+  {
+    "id": "post_20261204234207_635",
+    "topic": "Kubernetes Services",
+    "category": "Kubernetes",
+    "contentType": "architecture",
+    "difficulty": "intermediate",
+    "content": "Kubernetes Services solve a fundamental routing problem by providing a stable IP address and DNS name to access ephemeral Pods.\n\nBecause Pods are constantly created, destroyed, and rescheduled across cluster nodes, their individual IP addresses change frequently. A Kubernetes Service abstracts this volatility by acting as a steady network abstraction layer in front of a dynamic set of backend endpoints.\n\nAt its core, a Service uses selectors to discover matching Pods and routes incoming traffic across them using iptables or IPVS rules. Depending on your architecture needs, you can configure different types of Services. ClusterIP exposes the service internally within the cluster. NodePort opens a specific port on every node to accept external traffic. LoadBalancer provisions an external cloud load balancer to route traffic directly to your application.\n\nWhen designing your network architecture, always ensure your liveness and readiness probes are properly configured so the Service only routes traffic to healthy Pods.\n\nHow does your team typically route external traffic into your Kubernetes clusters?",
+    "hook": "Kubernetes Services solve a fundamental routing problem by providing a stable IP address and DNS name to access ephemeral Pods.",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevOps",
+      "#CloudComputing",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "kubernetes",
+      "service",
+      "networking"
+    ],
+    "generatedAt": "2026-12-04T23:42:07.985Z",
+    "status": "failed",
+    "contentHash": "d02eca2b82ae9933598f670979ede3fa62543cecd822e8d9af148b91dd138258"
   }
 ]
