@@ -3685,5 +3685,27 @@
     "generatedAt": "2026-12-05T21:09:42.536Z",
     "status": "failed",
     "contentHash": "e11b9f398140f10823802cc1c6b04c3f2897b4faa9951c6296eb38f976322437"
+  },
+  {
+    "id": "post_20261205225854_541",
+    "topic": "AWS VPC fundamentals",
+    "category": "AWS",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Understanding AWS VPC fundamentals is essential for isolating workloads and managing traffic securely in the cloud.\n\nWhen you provision a Virtual Private Cloud, you define a private virtual network dedicated to your AWS account. Inside this network, you organize resources across public and private subnets using route tables and internet gateways. Public subnets route outbound traffic directly to the internet via an internet gateway, while private subnets rely on a NAT gateway to download updates without exposing internal instances to inbound connections. Security groups act as stateful virtual firewalls at the instance level, whereas network access control lists act as stateless subnet-level rules. A common configuration mistake involves placing backend databases in public subnets with open security groups, creating unnecessary exposure. Proper architecture ensures that only designated load balancers or bastion hosts sit on the public edge, keeping application and database tiers isolated. How does your team approach network segmentation across different cloud environments?",
+    "hook": "Understanding AWS VPC fundamentals is essential for isolating workloads and managing traffic securely in the cloud.",
+    "hashtags": [
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "aws",
+      "vpc",
+      "networking"
+    ],
+    "generatedAt": "2026-12-05T22:58:54.332Z",
+    "status": "failed",
+    "contentHash": "9c4010b6865153e04ff7a194e05ca8281562ce5b5adf367098c117ca1137a91d"
   }
 ]
