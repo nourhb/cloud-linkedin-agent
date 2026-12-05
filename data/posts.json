@@ -3662,5 +3662,28 @@
     "generatedAt": "2026-12-04T23:42:07.985Z",
     "status": "failed",
     "contentHash": "d02eca2b82ae9933598f670979ede3fa62543cecd822e8d9af148b91dd138258"
+  },
+  {
+    "id": "post_20261205210942_504",
+    "topic": "Subnetting fundamentals",
+    "category": "Networking",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Understanding subnetting and CIDR notation is essential for designing secure, efficient cloud networking architectures.\n\nA common mistake when designing cloud environments is putting all compute instances into a single large network block. This leaves no room for isolating public-facing resources from private databases.\n\nSubnetting divides a larger network into smaller, manageable segments using a subnet mask. CIDR notation, such as /24 or /28, represents this mask by counting the number of bits set to one in the network prefix. A /24 provides 256 total IP addresses, while a /28 provides 16. Separating your workloads into public and private subnets ensures that internal databases are never directly exposed to the internet, even if a perimeter security group is misconfigured.\n\nProper IP address planning prevents exhausting private address spaces as infrastructure scales.",
+    "hook": "Understanding subnetting and CIDR notation is essential for designing secure, efficient cloud networking architectures.",
+    "hashtags": [
+      "#CloudComputing",
+      "#Networking",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "subnet",
+      "cidr",
+      "networking"
+    ],
+    "generatedAt": "2026-12-05T21:09:42.536Z",
+    "status": "failed",
+    "contentHash": "e11b9f398140f10823802cc1c6b04c3f2897b4faa9951c6296eb38f976322437"
   }
 ]
