@@ -3730,5 +3730,28 @@
     "generatedAt": "2026-12-06T21:05:56.848Z",
     "status": "failed",
     "contentHash": "303d55387d1738d4e42d02e2f7174355d48795fcfd435224c8996e5c9877362d"
+  },
+  {
+    "id": "post_20261206230758_380",
+    "topic": "Kubernetes ConfigMaps",
+    "category": "Kubernetes",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "How do you manage application settings across multiple environments without rebuilding your container images?\n\nKubernetes ConfigMaps solve this problem by decoupling configuration artifacts from container image content. Instead of hardcoding environment-specific variables into your code, you store key-value pairs in a Kubernetes object and inject them at runtime.\n\nFor example, you can define a ConfigMap containing database connection strings or feature flags. When your Pod starts, the orchestrator mounts these values as environment variables or configuration files inside the container filesystem. This allows you to promote the exact same container image from development to staging and production safely.\n\nA common mistake is storing sensitive database passwords or API keys inside a standard ConfigMap. Because ConfigMaps are stored in plain text within the cluster datastore, secrets require dedicated Secret objects instead.\n\nHow does your team handle configuration drift between staging and production environments?",
+    "hook": "How do you manage application settings across multiple environments without rebuilding your container images?",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevOps",
+      "#CloudComputing",
+      "#Docker"
+    ],
+    "keywords": [
+      "kubernetes",
+      "configmap",
+      "configuration"
+    ],
+    "generatedAt": "2026-12-06T23:07:58.070Z",
+    "status": "failed",
+    "contentHash": "178b4a0cec578cefed495a5ca36d48ea791c261590d4bc42ce5be50d05439d99"
   }
 ]
