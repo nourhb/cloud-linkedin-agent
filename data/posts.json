@@ -3707,5 +3707,28 @@
     "generatedAt": "2026-12-05T22:58:54.332Z",
     "status": "failed",
     "contentHash": "9c4010b6865153e04ff7a194e05ca8281562ce5b5adf367098c117ca1137a91d"
+  },
+  {
+    "id": "post_20261206210556_303",
+    "topic": "Virtual networks in the cloud",
+    "category": "Cloud Computing",
+    "contentType": "common_mistake",
+    "difficulty": "intermediate",
+    "content": "A common mistake when designing virtual networks in the cloud is treating a cloud VPC like a traditional on-premises data center network.\n\nOn-premises networks rely heavily on physical hardware boundaries and static VLANs. In contrast, cloud environments use software-defined networking where a virtual network spans multiple availability zones and relies on routing tables, internet gateways, and security groups rather than physical switches.\n\nWhen teams copy legacy IP addressing schemes directly into a cloud VPC, they often run into subnet exhaustion or rigid routing constraints that make scaling difficult later. A better approach is to design your cloud architecture around modular subnets, keeping public resources like load balancers separate from private backend databases right from the start.\n\nHow does your team handle IP address planning when setting up new cloud environments?",
+    "hook": "A common mistake when designing virtual networks in the cloud is treating a cloud VPC like a traditional on-premises data center network.",
+    "hashtags": [
+      "#CloudComputing",
+      "#Virtualization",
+      "#CloudEngineer",
+      "#DevOps"
+    ],
+    "keywords": [
+      "vpc",
+      "virtual network",
+      "cloud"
+    ],
+    "generatedAt": "2026-12-06T21:05:56.848Z",
+    "status": "failed",
+    "contentHash": "303d55387d1738d4e42d02e2f7174355d48795fcfd435224c8996e5c9877362d"
   }
 ]
