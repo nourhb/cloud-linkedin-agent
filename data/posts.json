@@ -3753,5 +3753,27 @@
     "generatedAt": "2026-12-06T23:07:58.070Z",
     "status": "failed",
     "contentHash": "178b4a0cec578cefed495a5ca36d48ea791c261590d4bc42ce5be50d05439d99"
+  },
+  {
+    "id": "post_20261208024806_075",
+    "topic": "Cloud monitoring fundamentals",
+    "category": "Observability",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Cloud monitoring fundamentals are essential for maintaining uptime across distributed cloud environments.\n\nWhen a system fails in production, effective monitoring provides the immediate signals needed to locate the root cause. Many teams start by collecting every available metric, only to find that alert fatigue hides the critical failures.\n\nMonitoring generally relies on three pillars: metrics, logs, and traces. Metrics give you numerical time-series data about resource utilization, such as CPU spikes or memory leaks. Logs capture discrete events, while traces follow a request as it moves across multiple microservices. \n\nA common mistake is setting up alerts based solely on high resource usage rather than actual user impact. High CPU is only a problem if requests are failing or timing out.\n\nHow does your team decide which metrics actually warrant an alert versus which ones should just be recorded on a dashboard?",
+    "hook": "Cloud monitoring fundamentals are essential for maintaining uptime across distributed cloud environments.",
+    "hashtags": [
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "monitoring",
+      "observability",
+      "cloud"
+    ],
+    "generatedAt": "2026-12-08T02:48:06.616Z",
+    "status": "failed",
+    "contentHash": "c973016764d74060dc1118e96db0e1635c66dcf34d3a819102f30d32c115a4c7"
   }
 ]
