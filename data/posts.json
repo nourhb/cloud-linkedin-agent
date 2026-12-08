@@ -3798,5 +3798,27 @@
     "generatedAt": "2026-12-08T05:35:11.581Z",
     "status": "failed",
     "contentHash": "e576d62f5a89cdd44ca28a672a9a1b221b564a14ad2d7a1fd97b9dc92e6296f4"
+  },
+  {
+    "id": "post_20261208235600_563",
+    "topic": "Kubernetes ReplicaSets",
+    "category": "Kubernetes",
+    "contentType": "project_insight",
+    "difficulty": "intermediate",
+    "content": "A common misconception about Kubernetes ReplicaSets is that engineers should manage them directly for routine application scaling.\n\nIn practice, most teams rely on higher-level controllers like Deployments to handle ReplicaSets automatically. A ReplicaSet ensures that a specified number of pod replicas are running at any given time. When you update an application configuration directly on a ReplicaSet, you often bypass the rolling update mechanisms and revision history that Deployments provide.\n\nUnder the hood, a ReplicaSet continuously compares the current state of your cluster against its desired state specification. If a node fails or a pod crashes, the ReplicaSet controller steps in to create new instances. However, managing deployments rather than standalone ReplicaSets prevents rolling update conflicts and simplifies rollback procedures when a bad configuration lands in production.\n\nHow does your team usually manage pod lifecycle and scaling constraints in production clusters?",
+    "hook": "A common misconception about Kubernetes ReplicaSets is that engineers should manage them directly for routine application scaling.",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevOps",
+      "#CloudComputing"
+    ],
+    "keywords": [
+      "kubernetes",
+      "replicaset",
+      "scaling"
+    ],
+    "generatedAt": "2026-12-08T23:56:00.796Z",
+    "status": "failed",
+    "contentHash": "bebb163d1aba5521622b2a83c5ad7a858ec815f65ec6e9705f628cd7475d94bb"
   }
 ]
