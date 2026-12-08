@@ -3775,5 +3775,28 @@
     "generatedAt": "2026-12-08T02:48:06.616Z",
     "status": "failed",
     "contentHash": "c973016764d74060dc1118e96db0e1635c66dcf34d3a819102f30d32c115a4c7"
+  },
+  {
+    "id": "post_20261208053511_611",
+    "topic": "DNS fundamentals for cloud infrastructure",
+    "category": "Networking",
+    "contentType": "common_mistake",
+    "difficulty": "intermediate",
+    "content": "Why do cloud architectures sometimes fail when DNS resolution breaks down unexpectedly during a traffic spike or node restart?\n\nA common mistake when designing cloud infrastructure is ignoring Time To Live values and local caching behavior. When applications resolve external dependencies or internal microservices, aggressive caching or missing fallback records can leave systems unreachable if an IP address changes. For example, if a database endpoint or backend service migrates to a new virtual server, a hardcoded or overly long DNS cache forces the application to keep querying the old, stale address. Proper configuration requires balancing low TTLs for dynamic environments against the query load on your name servers. How does your team handle caching policies for critical cloud endpoints?",
+    "hook": "Why do cloud architectures sometimes fail when DNS resolution breaks down unexpectedly during a traffic spike or node restart?",
+    "hashtags": [
+      "#CloudComputing",
+      "#Networking",
+      "#DevOps",
+      "#Linux"
+    ],
+    "keywords": [
+      "dns",
+      "networking",
+      "resolution"
+    ],
+    "generatedAt": "2026-12-08T05:35:11.581Z",
+    "status": "failed",
+    "contentHash": "e576d62f5a89cdd44ca28a672a9a1b221b564a14ad2d7a1fd97b9dc92e6296f4"
   }
 ]
