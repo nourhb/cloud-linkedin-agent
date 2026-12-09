@@ -3820,5 +3820,27 @@
     "generatedAt": "2026-12-08T23:56:00.796Z",
     "status": "failed",
     "contentHash": "bebb163d1aba5521622b2a83c5ad7a858ec815f65ec6e9705f628cd7475d94bb"
+  },
+  {
+    "id": "post_20261209022315_282",
+    "topic": "Autoscaling fundamentals",
+    "category": "Cloud Computing",
+    "contentType": "troubleshooting",
+    "difficulty": "intermediate",
+    "content": "Cloud autoscaling often fails to handle sudden traffic spikes because threshold metrics are misconfigured.\n\nWhen you rely solely on CPU utilization to trigger scaling events, your cloud architecture might react too slowly. A sudden burst of incoming requests can saturate memory or network bandwidth long before CPU usage crosses the standard 70 percent threshold. This delay leads to latency spikes and dropped connections before new virtual instances spin up.\n\nTo troubleshoot this, look at your metric collection intervals and cooldown periods. If a scaling policy requires high CPU for five consecutive minutes, an abrupt traffic wave will overwhelm the service before the system can add capacity. Shorter evaluation periods combined with custom metrics like request queue length yield much faster reactions.\n\nAlways test your scaling policies with simulated load rather than waiting for production traffic to expose bottlenecks.\n\nHow does your team determine the right metrics for triggering cluster scaling events?",
+    "hook": "Cloud autoscaling often fails to handle sudden traffic spikes because threshold metrics are misconfigured.",
+    "hashtags": [
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "autoscaling",
+      "cloud",
+      "scaling"
+    ],
+    "generatedAt": "2026-12-09T02:23:15.247Z",
+    "status": "failed",
+    "contentHash": "3e2746d04769e90db99244e010fa07ae7d66f2f235bddb10a049e65d2f40ea92"
   }
 ]
