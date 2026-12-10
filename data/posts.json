@@ -3865,5 +3865,28 @@
     "generatedAt": "2026-12-10T03:57:28.367Z",
     "status": "failed",
     "contentHash": "5ad63bb0e30992586e86431a1656fdcd0ee3f442d41de57235bbd34197ad650c"
+  },
+  {
+    "id": "post_20261210063943_828",
+    "topic": "Dependency scanning in CI/CD",
+    "category": "DevSecOps",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Dependency scanning in CI/CD pipelines is essential for catching known vulnerabilities in open-source packages before code reaches production.\n\nModern applications rely heavily on external libraries. When a new vulnerability is discovered in an upstream library, manual checks rarely catch it in time. This creates a hidden risk inside standard software builds.\n\nTo solve this, a robust devsecops strategy integrates automated scanners directly into the ci/cd workflow. Every time code is pushed or a pull request is opened, the pipeline extracts the package manifest files, compares the listed library versions against a continuously updated vulnerability database, and flags any matches.\n\nConfiguring these tools requires balancing security with developer velocity. If a scanner blocks every build for a low-severity flaw in a non-production dependency, teams quickly become frustrated and bypass the controls. Setting clear severity thresholds ensures critical issues halt the deployment while minor alerts are logged for later review.\n\nHow does your team handle vulnerability triage without slowing down release cycles?",
+    "hook": "Dependency scanning in CI/CD pipelines is essential for catching known vulnerabilities in open-source packages before code reaches production.",
+    "hashtags": [
+      "#DevSecOps",
+      "#DevOps",
+      "#CloudComputing",
+      "#Kubernetes"
+    ],
+    "keywords": [
+      "dependency scanning",
+      "devsecops",
+      "ci/cd"
+    ],
+    "generatedAt": "2026-12-10T06:39:43.260Z",
+    "status": "failed",
+    "contentHash": "8943f5681029a0e2bc2a67d9c1262f6f829c4c56cf5bef50ef2a88bd8cfbd3d8"
   }
 ]
