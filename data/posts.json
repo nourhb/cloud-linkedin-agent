@@ -3842,5 +3842,28 @@
     "generatedAt": "2026-12-09T02:23:15.247Z",
     "status": "failed",
     "contentHash": "3e2746d04769e90db99244e010fa07ae7d66f2f235bddb10a049e65d2f40ea92"
+  },
+  {
+    "id": "post_20261210035728_746",
+    "topic": "GitOps explained",
+    "category": "DevOps",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Have you ever wondered how GitOps keeps your infrastructure in sync with your version control system?\n\nGitOps is an operational framework that takes DevOps best practices like version control, collaboration, and CI/CD, and applies them to infrastructure automation. Instead of applying changes directly to a cluster using manual commands, the desired state of your system is stored entirely in a Git repository.\n\nA dedicated reconciliation agent runs inside the target environment, continuously comparing the actual cluster state against the configuration defined in Git. If a drift occurs because someone modified a resource manually, the agent automatically pulls the correct configuration from the repository and overwrites the drift.\n\nThis approach gives you a complete audit trail of every change made to your infrastructure, since every update requires a pull request and review. It also simplifies rollbacks because reverting a bad configuration is as simple as reverting a commit in history.\n\nHow does your team handle configuration drift between your staging and production environments?",
+    "hook": "Have you ever wondered how GitOps keeps your infrastructure in sync with your version control system?",
+    "hashtags": [
+      "#DevOps",
+      "#InfrastructureAsCode",
+      "#Kubernetes",
+      "#CloudComputing"
+    ],
+    "keywords": [
+      "gitops",
+      "devops",
+      "automation"
+    ],
+    "generatedAt": "2026-12-10T03:57:28.367Z",
+    "status": "failed",
+    "contentHash": "5ad63bb0e30992586e86431a1656fdcd0ee3f442d41de57235bbd34197ad650c"
   }
 ]
