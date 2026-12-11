@@ -3911,5 +3911,27 @@
     "generatedAt": "2026-12-11T06:25:32.018Z",
     "status": "failed",
     "contentHash": "d398e2bbf8cac7fb7b30679e5e027777be3387edecb0169160be6cd414d8a37c"
+  },
+  {
+    "id": "post_20261211082349_629",
+    "topic": "Virtual memory in virtualized environments",
+    "category": "Virtualization",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "A common misconception about virtual memory in virtualized environments is that physical RAM can simply be overcommitted without performance penalties.\n\nMany teams assume the hypervisor manages host memory allocation transparently behind the scenes for every virtual machine. In reality, aggressive overcommitting leads to severe resource contention, paging, and unpredictable latency spikes across workloads. Understanding how memory virtualization handles guest allocations is critical. Techniques like ballooning allow the hypervisor to reclaim unused memory from a guest operating system by inflating a specialized driver inside that guest. This signals the guest kernel to free up pages and return them to the host pool. However, if every virtual machine runs near peak capacity, ballooning becomes ineffective, and page sharing or swapping takes over, which drastically degrades input/output performance. How does your team monitor memory pressure and prevent overcommitment in virtualized environments?",
+    "hook": "A common misconception about virtual memory in virtualized environments is that physical RAM can simply be overcommitted without performance penalties.",
+    "hashtags": [
+      "#Virtualization",
+      "#CloudComputing",
+      "#DevOps"
+    ],
+    "keywords": [
+      "memory",
+      "ballooning",
+      "virtualization"
+    ],
+    "generatedAt": "2026-12-11T08:23:49.309Z",
+    "status": "failed",
+    "contentHash": "f1caa208a1379f72d0213d2bcefb21fa12d31acfd341082f79de59e8cf2f70e8"
   }
 ]
