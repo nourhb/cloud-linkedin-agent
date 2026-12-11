@@ -3888,5 +3888,28 @@
     "generatedAt": "2026-12-10T06:39:43.260Z",
     "status": "failed",
     "contentHash": "8943f5681029a0e2bc2a67d9c1262f6f829c4c56cf5bef50ef2a88bd8cfbd3d8"
+  },
+  {
+    "id": "post_20261211062532_187",
+    "topic": "Container image scanning explained",
+    "category": "DevSecOps",
+    "contentType": "architecture",
+    "difficulty": "intermediate",
+    "content": "Container image scanning is a core DevSecOps practice that inspects container layers for known vulnerabilities, misconfigurations, and outdated packages before deployment.\n\nWhen you build a container image, it typically bundles an operating system base, runtime libraries, and third-party dependencies. Over time, CVEs are discovered in these components. A security scanner acts as an automated analysis engine by breaking down the image layers, extracting the software bill of materials, and comparing every installed package against a live vulnerability database. In a standard pipeline architecture, the scanner is positioned immediately after the image build stage and before the artifact is pushed to a registry. If the analysis detects critical vulnerabilities exceeding your predefined risk threshold, the pipeline fails, preventing insecure code from reaching downstream environments. Setting up clear severity thresholds prevents false positives from halting deployments while still catching critical threats. How does your team handle vulnerability detection in your container build pipelines?",
+    "hook": "Container image scanning is a core DevSecOps practice that inspects container layers for known vulnerabilities, misconfigurations, and outdated packages before deployment.",
+    "hashtags": [
+      "#DevSecOps",
+      "#Docker",
+      "#Kubernetes",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "scanning",
+      "devsecops",
+      "security"
+    ],
+    "generatedAt": "2026-12-11T06:25:32.018Z",
+    "status": "failed",
+    "contentHash": "d398e2bbf8cac7fb7b30679e5e027777be3387edecb0169160be6cd414d8a37c"
   }
 ]
