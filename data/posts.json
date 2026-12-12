@@ -3956,5 +3956,28 @@
     "generatedAt": "2026-12-12T06:23:06.347Z",
     "status": "failed",
     "contentHash": "9f84a26e65e279e2224814e6b37ff463c3c08a4f4492023d152dafe484aa00ca"
+  },
+  {
+    "id": "post_20261212083928_486",
+    "topic": "Linux file permissions explained",
+    "category": "Linux",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Linux file permissions and the chmod command often cause unexpected access errors when teams misinterpret how octal values map to security controls.\n\nA common misconception is that setting the execute bit on a file is only necessary for binary executables. In reality, Linux also requires the execute permission on directories for any user who needs to traverse through them or access nested files, regardless of the permissions on those individual files.\n\nUnder the hood, Linux stores permissions as a bitmask split into owner, group, and others. Each category uses three bits representing read (r), write (w), and execute (x). When you run chmod to modify these bits, you are directly updating the inode metadata for that file or directory.\n\nFor example, a command like chmod 755 grants the owner full read, write, and execute access, while giving groups and others only read and execute access. If a web server process running under a restricted user account cannot read static assets inside a directory, the issue usually traces back to missing traversal permissions on the parent directory itself rather than the file permissions alone.\n\nHow does your team typically audit Linux file permissions during security reviews?",
+    "hook": "Linux file permissions and the chmod command often cause unexpected access errors when teams misinterpret how octal values map to security controls.",
+    "hashtags": [
+      "#Linux",
+      "#DevOps",
+      "#CloudEngineer",
+      "#SysAdmin"
+    ],
+    "keywords": [
+      "linux",
+      "permissions",
+      "chmod"
+    ],
+    "generatedAt": "2026-12-12T08:39:28.970Z",
+    "status": "failed",
+    "contentHash": "899462109ee6887d7503356f780b709f601dca9aa6cda6cc95667514e6d4b642"
   }
 ]
