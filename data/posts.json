@@ -3933,5 +3933,28 @@
     "generatedAt": "2026-12-11T08:23:49.309Z",
     "status": "failed",
     "contentHash": "f1caa208a1379f72d0213d2bcefb21fa12d31acfd341082f79de59e8cf2f70e8"
+  },
+  {
+    "id": "post_20261212062306_608",
+    "topic": "Blue/green deployment explained",
+    "category": "DevOps",
+    "contentType": "project_insight",
+    "difficulty": "intermediate",
+    "content": "A blue-green deployment strategy eliminates downtime by maintaining two identical production environments running side by side.\n\nWhen you execute a deployment in modern DevOps workflows, the goal is to release updates safely without interrupting users. In this pattern, one environment serves live traffic while the other receives the new version. The green environment might be active while blue is idle, or vice versa. Testing happens entirely in the offline environment before any traffic shifts. Once verification passes, your load balancer instantly routes incoming requests from the old environment to the new one. If a critical bug appears after the switch, rolling back is as simple as pointing the load balancer back to the previous environment. This approach prevents incomplete database migrations or broken APIs from causing extended outages during release windows. How does your team handle rollback procedures when a production release fails unexpectedly?",
+    "hook": "A blue-green deployment strategy eliminates downtime by maintaining two identical production environments running side by side.",
+    "hashtags": [
+      "#DevOps",
+      "#CloudComputing",
+      "#InfrastructureAsCode",
+      "#Kubernetes"
+    ],
+    "keywords": [
+      "blue-green",
+      "deployment",
+      "devops"
+    ],
+    "generatedAt": "2026-12-12T06:23:06.347Z",
+    "status": "failed",
+    "contentHash": "9f84a26e65e279e2224814e6b37ff463c3c08a4f4492023d152dafe484aa00ca"
   }
 ]
