@@ -4002,5 +4002,28 @@
     "generatedAt": "2026-12-13T05:04:49.440Z",
     "status": "failed",
     "contentHash": "fc7b809df8606bd0470ca50ec958f612507885e3f0d3ecbbf9f6d9cddd279731"
+  },
+  {
+    "id": "post_20261213064747_207",
+    "topic": "Virtual networking fundamentals",
+    "category": "Virtualization",
+    "contentType": "comparison",
+    "difficulty": "intermediate",
+    "content": "Understanding virtual networking fundamentals requires looking closely at how a software-based virtual switch handles traffic compared to physical hardware.\n\nWhen designing virtualized environments, a common point of confusion is how virtual switches manage traffic between virtual machines and external networks. A physical switch routes frames using physical ports and MAC addresses on dedicated silicon. In contrast, a virtual switch operates purely in software within the hypervisor memory, inspecting packets and bridging virtual machine network interfaces to physical uplinks.\n\nFor example, when multiple virtual machines on the same hypervisor need to communicate securely without sending traffic out to the physical network, a virtual switch routes those packets internally at memory speed. If traffic needs to leave the host, the virtual switch relies on VLAN tagging to separate traffic into isolated logical networks over a single physical cable.\n\nConfiguring these virtual switches properly ensures both predictable throughput and strict security isolation between tenants. How does your team usually handle VLAN configuration across virtualized hosts?",
+    "hook": "Understanding virtual networking fundamentals requires looking closely at how a software-based virtual switch handles traffic compared to physical hardware.",
+    "hashtags": [
+      "#Virtualization",
+      "#CloudComputing",
+      "#InfrastructureAsCode",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "virtual switch",
+      "networking",
+      "vlan"
+    ],
+    "generatedAt": "2026-12-13T06:47:47.157Z",
+    "status": "failed",
+    "contentHash": "4672ccc7b978441040fef73d588452de86531eb1bb7334e85c5418bcde51921a"
   }
 ]
