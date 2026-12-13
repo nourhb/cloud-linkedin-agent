@@ -3979,5 +3979,28 @@
     "generatedAt": "2026-12-12T08:39:28.970Z",
     "status": "failed",
     "contentHash": "899462109ee6887d7503356f780b709f601dca9aa6cda6cc95667514e6d4b642"
+  },
+  {
+    "id": "post_20261213050449_656",
+    "topic": "IAM fundamentals for cloud security",
+    "category": "Cloud Security",
+    "contentType": "troubleshooting",
+    "difficulty": "intermediate",
+    "content": "Why do overly permissive policies remain a persistent root cause in cloud security incidents?\n\nA common mistake when troubleshooting permission errors is granting broad access instead of isolating the failure. Effective access control relies on the principle of least privilege, ensuring every identity has only the exact permissions required to perform its task. When an application fails due to an unauthorized action, many teams temporarily attach administrator or wildcard permissions to bypass the roadblock. This creates a lasting security gap.\n\nFor example, if an automation script needs to read objects from a specific storage bucket, a secure IAM policy grants action permissions limited strictly to that resource ARN. If a wildcard is used instead, any compromise of that script grants broad access to the entire environment.\n\nHow does your team audit temporary permission changes in production environments?",
+    "hook": "Why do overly permissive policies remain a persistent root cause in cloud security incidents?",
+    "hashtags": [
+      "#CloudSecurity",
+      "#CloudComputing",
+      "#DevSecOps",
+      "#DevOps"
+    ],
+    "keywords": [
+      "iam",
+      "cloud security",
+      "access control"
+    ],
+    "generatedAt": "2026-12-13T05:04:49.440Z",
+    "status": "failed",
+    "contentHash": "fc7b809df8606bd0470ca50ec958f612507885e3f0d3ecbbf9f6d9cddd279731"
   }
 ]
