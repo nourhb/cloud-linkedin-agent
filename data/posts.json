@@ -4048,5 +4048,28 @@
     "generatedAt": "2026-12-14T04:08:50.706Z",
     "status": "failed",
     "contentHash": "57c47a8c61606c2e7f95d0f1df1fb7ba2f38b8b13cd9a350543345581ebf65eb"
+  },
+  {
+    "id": "post_20261214065840_520",
+    "topic": "SAST vs DAST explained",
+    "category": "DevSecOps",
+    "contentType": "project_insight",
+    "difficulty": "intermediate",
+    "content": "Understanding the difference between SAST and DAST in a DevSecOps pipeline prevents teams from relying on a single security layer that misses critical vulnerabilities.\n\nA common misconception is that running Static Application Security Testing replaces the need for Dynamic Application Security Testing because code looks clean during the build phase. The reality is that SAST analyzes source code, byte code, or binary code without executing it, catching syntax errors, insecure design patterns, and hardcoded secrets early in development.\n\nDAST, on the other hand, evaluates the application from the outside while it is running in a test environment. It acts like an automated black-box scanner, probing endpoints, checking authentication flows, and identifying runtime misconfigurations that static analysis cannot see.\n\nImplementing both methods provides comprehensive coverage. SAST secures the source code before deployment, while DAST validates the deployed architecture against live threats. How does your CI/CD pipeline balance static and dynamic testing stages?",
+    "hook": "Understanding the difference between SAST and DAST in a DevSecOps pipeline prevents teams from relying on a single security layer that misses critical vulnerabilities.",
+    "hashtags": [
+      "#DevSecOps",
+      "#DevOps",
+      "#CloudSecurity",
+      "#InfrastructureAsCode"
+    ],
+    "keywords": [
+      "sast",
+      "dast",
+      "devsecops"
+    ],
+    "generatedAt": "2026-12-14T06:58:40.225Z",
+    "status": "failed",
+    "contentHash": "7f3b9c15f8f36940036f7251b0479729e162e2f60f514abccfdd0657c9482722"
   }
 ]
