@@ -4025,5 +4025,28 @@
     "generatedAt": "2026-12-13T06:47:47.157Z",
     "status": "failed",
     "contentHash": "4672ccc7b978441040fef73d588452de86531eb1bb7334e85c5418bcde51921a"
+  },
+  {
+    "id": "post_20261214040850_611",
+    "topic": "How load balancers work in the cloud",
+    "category": "Cloud Computing",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Have you ever wondered how a single cloud URL can handle millions of requests without going down? A cloud load balancer sits at the front door of your infrastructure, distributing incoming network traffic across multiple backend servers or virtual machines.\n\nWhen a client sends a request to your application hostname, the load balancer receives it first. Instead of overwhelming one virtual machine, the routing algorithm decides where the traffic should go based on rules like round-robin, least connections, or IP hashing. If one backend server fails or needs patching, the load balancer stops sending traffic to it automatically through regular health checks. This keeps your system highly available.\n\nImagine running an online store during a major sale. Without a load balancer, your primary server would crash instantly under the traffic spike. With a managed load balancer in place, traffic scales horizontally across a pool of instances, maintaining steady performance and preventing downtime.\n\nHow does your team handle traffic distribution and health checking for cloud workloads?",
+    "hook": "Have you ever wondered how a single cloud URL can handle millions of requests without going down? A cloud load balancer sits at the front door of your infrastructure, distributing incoming network traffic across multiple backend servers or virtual machines.",
+    "hashtags": [
+      "#CloudComputing",
+      "#Networking",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "load balancer",
+      "cloud",
+      "networking"
+    ],
+    "generatedAt": "2026-12-14T04:08:50.706Z",
+    "status": "failed",
+    "contentHash": "57c47a8c61606c2e7f95d0f1df1fb7ba2f38b8b13cd9a350543345581ebf65eb"
   }
 ]
