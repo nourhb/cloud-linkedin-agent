@@ -4071,5 +4071,28 @@
     "generatedAt": "2026-12-14T06:58:40.225Z",
     "status": "failed",
     "contentHash": "7f3b9c15f8f36940036f7251b0479729e162e2f60f514abccfdd0657c9482722"
+  },
+  {
+    "id": "post_20261215103520_216",
+    "topic": "Kubernetes Secrets",
+    "category": "Kubernetes",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Kubernetes Secrets manage sensitive configuration data like passwords, OAuth tokens, and SSH keys separately from application source code.\n\nBy default, Kubernetes stores these objects in base64 encoding inside etcd. Base64 encoding is not encryption, which is a common misunderstanding. Anyone with read access to the cluster's etcd data store or cluster-admin privileges can easily decode those strings. To secure them properly, teams should enable encryption at rest for the etcd data store using an encryption provider configuration file. You can also integrate external secret management systems such as HashiCorp Vault, AWS Secrets Manager, or Azure Key Vault to sync secrets directly into the cluster rather than storing them natively in etcd.\n\nA practical takeaway: treat native Kubernetes Secrets as plain text until you explicitly configure encryption at rest and restrict Role-Based Access Control permissions to limit who can read secret resources in specific namespaces.\n\nHow does your team handle secret rotation and storage security in production Kubernetes clusters?",
+    "hook": "Kubernetes Secrets manage sensitive configuration data like passwords, OAuth tokens, and SSH keys separately from application source code.",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevSecOps",
+      "#CloudSecurity",
+      "#DevOps"
+    ],
+    "keywords": [
+      "kubernetes",
+      "secrets",
+      "security"
+    ],
+    "generatedAt": "2026-12-15T10:35:20.033Z",
+    "status": "failed",
+    "contentHash": "bf33f5e021a7c263262fbf2f822967e5bb5ce034d450ea95133583e1ec82a97d"
   }
 ]
