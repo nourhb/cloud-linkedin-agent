@@ -4094,5 +4094,27 @@
     "generatedAt": "2026-12-15T10:35:20.033Z",
     "status": "failed",
     "contentHash": "bf33f5e021a7c263262fbf2f822967e5bb5ce034d450ea95133583e1ec82a97d"
+  },
+  {
+    "id": "post_20261215131414_693",
+    "topic": "Linux processes and systemd basics",
+    "category": "Linux",
+    "contentType": "comparison",
+    "difficulty": "intermediate",
+    "content": "Managing Linux processes effectively requires understanding the distinct shift from traditional init systems to modern systemd.\n\nTraditional init systems relied on sequential shell scripts to start background services, which often made boot times unpredictable and service dependency tracking difficult. Modern Linux environments use systemd to manage processes and system services through declarative configuration files called unit files. Instead of writing custom shell loops to check if a daemon is running, systemd handles process supervision, automatic restarts, and socket activation natively. For example, a standard service unit file defines precisely how the process launches, which user credentials it runs under, and how logging is captured by the journal. When configuring a new service, most engineers use systemctl commands to check status, reload configurations, and manage runlevels without modifying raw initialization scripts. How does your team handle service dependency ordering during system startup?",
+    "hook": "Managing Linux processes effectively requires understanding the distinct shift from traditional init systems to modern systemd.",
+    "hashtags": [
+      "#Linux",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "linux",
+      "systemd",
+      "process"
+    ],
+    "generatedAt": "2026-12-15T13:14:14.418Z",
+    "status": "failed",
+    "contentHash": "f577823b1d0cd040c7997450cfe19f4ea520ae548abde5f93f8c4a3af17ddf96"
   }
 ]
