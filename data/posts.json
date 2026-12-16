@@ -4162,5 +4162,27 @@
     "generatedAt": "2026-12-16T07:55:52.786Z",
     "status": "failed",
     "contentHash": "b58f853a3509022482c9c4ab56a128b95cf55f6f5bf599e9cfa42c80eb7027eb"
+  },
+  {
+    "id": "post_20261216213140_500",
+    "topic": "Subnetting fundamentals",
+    "category": "Networking",
+    "contentType": "technical_explanation",
+    "difficulty": "intermediate",
+    "content": "Subnetting allows you to divide a large network into smaller, manageable segments by manipulating the CIDR notation of your IP addresses.\n\nWhen designing cloud infrastructure, a common mistake is creating a single massive subnet for all resources. This exposes your internal databases directly to traffic meant only for public load balancers. Instead, dividing your virtual network using proper CIDR blocks isolates workloads effectively. You place public-facing components in one subnet with a route to an internet gateway, and private components in an isolated subnet with no direct external route. This segregation forms the backbone of secure cloud architectures. Why does this matter? Because network boundaries limit the blast radius if an individual service is compromised. How does your team determine the CIDR block size when provisioning new cloud environments?",
+    "hook": "Subnetting allows you to divide a large network into smaller, manageable segments by manipulating the CIDR notation of your IP addresses.",
+    "hashtags": [
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "subnet",
+      "cidr",
+      "networking"
+    ],
+    "generatedAt": "2026-12-16T21:31:40.696Z",
+    "status": "failed",
+    "contentHash": "4af0a2bc2e9c28a3103d61e8a4a19d46cda35eb2b5ce101d8fd97a59a7e0d0a8"
   }
 ]
