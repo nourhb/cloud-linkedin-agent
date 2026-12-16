@@ -4184,5 +4184,28 @@
     "generatedAt": "2026-12-16T21:31:40.696Z",
     "status": "failed",
     "contentHash": "4af0a2bc2e9c28a3103d61e8a4a19d46cda35eb2b5ce101d8fd97a59a7e0d0a8"
+  },
+  {
+    "id": "post_20261216232232_045",
+    "topic": "VM resource allocation",
+    "category": "Virtualization",
+    "contentType": "troubleshooting",
+    "difficulty": "intermediate",
+    "content": "VM resource allocation often fails when teams overcommit physical hardware assuming hypervisors can dynamically share every single CPU and megabyte of RAM safely.\n\nA common misconception is that assigning more virtual CPUs and memory to a guest operating system always improves performance. In reality, aggressive overcommitting leads to severe resource contention on the host hypervisor. When you allocate more vCPUs than physical cores available, the hypervisor must wait for all assigned cores to be free before scheduling execution time, a phenomenon known as CPU ready time. Similarly, overcommitting memory forces the hypervisor to swap pages to disk, drastically slowing down disk IO and application response times. When sizing virtual machines, start with conservative allocations based on actual workload metrics rather than peak theoretical limits. Monitor memory usage trends and swap activity closely to catch bottlenecks before they impact user traffic. How does your team determine the optimal balance between hardware density and virtual machine performance?",
+    "hook": "VM resource allocation often fails when teams overcommit physical hardware assuming hypervisors can dynamically share every single CPU and megabyte of RAM safely.",
+    "hashtags": [
+      "#Virtualization",
+      "#CloudComputing",
+      "#DevOps",
+      "#CloudEngineer"
+    ],
+    "keywords": [
+      "cpu",
+      "memory",
+      "allocation"
+    ],
+    "generatedAt": "2026-12-16T23:22:32.295Z",
+    "status": "failed",
+    "contentHash": "aa67dad97b242a4dae260e55ed034ffefbe49d5e0e73f1a05412735e504d872a"
   }
 ]
