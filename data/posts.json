@@ -4139,5 +4139,28 @@
     "generatedAt": "2026-12-16T06:20:34.379Z",
     "status": "failed",
     "contentHash": "6736d4870deb28094abf0034d4e877e18f15852f50e324b28862deb21ec41632"
+  },
+  {
+    "id": "post_20261216075552_594",
+    "topic": "Kubernetes Services",
+    "category": "Kubernetes",
+    "contentType": "question_discussion",
+    "difficulty": "intermediate",
+    "content": "Kubernetes Services provide a stable networking abstraction to route traffic to ephemeral Pods, but choosing the right service type changes how external clients reach your application.\n\nBecause Pods are constantly created, destroyed, and rescheduled with new IP addresses, direct communication quickly fails. A Kubernetes Service monitors a dynamic set of Pod endpoints using selectors, presenting a single static virtual IP and port to the rest of the cluster. When traffic hits the service, it balances requests across the healthy backend pods. The main types include ClusterIP for internal cluster traffic, NodePort for exposing workloads on a static port across every node worker, and LoadBalancer for integrating with cloud provider load balancers. A common misunderstanding involves using LoadBalancer types for internal-only traffic, which accidentally exposes internal microservices to the public internet. Understanding these traffic routing boundaries keeps cluster networking secure and reliable. How does your team handle internal versus external traffic routing inside your Kubernetes clusters?",
+    "hook": "Kubernetes Services provide a stable networking abstraction to route traffic to ephemeral Pods, but choosing the right service type changes how external clients reach your application.",
+    "hashtags": [
+      "#Kubernetes",
+      "#DevOps",
+      "#CloudComputing",
+      "#InfrastructureAsCode"
+    ],
+    "keywords": [
+      "kubernetes",
+      "service",
+      "networking"
+    ],
+    "generatedAt": "2026-12-16T07:55:52.786Z",
+    "status": "failed",
+    "contentHash": "b58f853a3509022482c9c4ab56a128b95cf55f6f5bf599e9cfa42c80eb7027eb"
   }
 ]
