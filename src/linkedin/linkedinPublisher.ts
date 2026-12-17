@@ -94,6 +94,6 @@ export class LinkedinPublisher implements LinkedInPublisher {
       });
     }
     const authorUrn = await this.getAuthorUrnCached();
-    await postComment({ accessToken, authorUrn, postUrn, text });
+    await postComment({ accessToken, authorUrn, postUrn, text, apiVersion: this.config.linkedin.apiVersion });
   }
 }
