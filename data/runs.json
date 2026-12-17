@@ -2238,5 +2238,17 @@
     "error": "LinkedIn authentication failed (401): {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}",
     "errorCategory": "LINKEDIN_AUTH_ERROR",
     "dryRun": false
+  },
+  {
+    "runId": "run_20261217154417_855",
+    "startedAt": "2026-12-17T15:44:17.954Z",
+    "completedAt": "2026-12-17T15:44:35.010Z",
+    "status": "dry_run",
+    "topic": "Kubernetes requests and limits explained",
+    "category": "Containers",
+    "contentType": "technical_explanation",
+    "generationAttempts": 2,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
