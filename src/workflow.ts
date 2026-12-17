@@ -110,7 +110,7 @@ export function countPublishedOnLocalDay(posts: StoredPost[], timeZone: string, 
  * load config+history -> select topic -> generate -> validate -> dedupe ->
  * publish -> save history.
  */
-export async function runDailyWorkflow(
+export const LAST_EXTERNAL_POST_AT = '2026-12-17T09:08:00-05:00'; export const MINIMUM_POST_INTERVAL_DAYS = 3;  export function getMostRecentPublishedAt(posts: StoredPost[]): Date | null {   let latest: Date | null = null;   for (const post of posts) {     if (post.status !== 'published' || !post.publishedAt) continue;     const publishedAt = new Date(post.publishedAt);     if (Number.isNaN(publishedAt.getTime())) continue;     if (!latest || publishedAt > latest) latest = publishedAt;   }   return latest; }  export function getEffectiveLastPostAt(posts: StoredPost[]): Date {   const anchor = new Date(LAST_EXTERNAL_POST_AT);   const latest = getMostRecentPublishedAt(posts);   return latest && latest > anchor ? latest : anchor; }  export function localDaysBetween(earlier: Date, later: Date, timeZone: string): number {   const toDayNumber = (date: Date): number => {     const [year, month, day] = localDayKey(date, timeZone).split('-').map(Number);     return Date.UTC(year, month - 1, day) / 86_400_000;   };   return toDayNumber(later) - toDayNumber(earlier); }  export interface MinimumIntervalCheck {   skip: boolean;   daysSinceLastPost: number;   effectiveLastPostAt: Date; }  export function shouldSkipForMinimumInterval(   posts: StoredPost[],   timeZone: string,   now: Date, ): MinimumIntervalCheck {   const effectiveLastPostAt = getEffectiveLastPostAt(posts);   const daysSinceLastPost = localDaysBetween(effectiveLastPostAt, now, timeZone);   return {     skip: daysSinceLastPost < MINIMUM_POST_INTERVAL_DAYS,     daysSinceLastPost,     effectiveLastPostAt,   }; }  export async function runDailyWorkflow(
   config: AppConfig,
   options: WorkflowOptions = {},
 ): Promise<WorkflowResult> {
@@ -125,7 +125,7 @@ export async function runDailyWorkflow(
 
   logger.info('Starting daily content generation', { runId, dryRun });
 
-  if (!dryRun) {
+  if (!options.forcePublish) { const interval = shouldSkipForMinimumInterval(postRepo.getAll(), config.schedule.timezone, startedAt); if (interval.skip) { const reason = 'Skipped: last post was ' + interval.daysSinceLastPost + ' local days ago, minimum interval is ' + MINIMUM_POST_INTERVAL_DAYS + ' days'; logger.info(reason, { daysSinceLastPost: interval.daysSinceLastPost, effectiveLastPostAt: interval.effectiveLastPostAt.toISOString(), minimumIntervalDays: MINIMUM_POST_INTERVAL_DAYS }); const run: RunRecord = { runId, startedAt: startedAt.toISOString(), completedAt: new Date().toISOString(), status: 'skipped', generationAttempts: 0, publicationAttempts: 0, dryRun, error: reason }; runRepo.add(run); return { run }; } } if (!dryRun) {
     const publishedToday = countPublishedOnLocalDay(
       postRepo.getAll(),
       config.schedule.timezone,
