@@ -42,9 +42,9 @@ function createAiClient(config: AppConfig): AiClient {
   );
 }
 
-async function createPublisher(config: AppConfig, dryRun: boolean): Promise<LinkedInPublisher> {
-  if (config.linkedin.mockEnabled || dryRun) {
-    logger.info('Using mock LinkedIn publisher (dry run or MOCK_LINKEDIN=true)');
+async function createPublisher(config: AppConfig): Promise<LinkedInPublisher> {
+  if (config.linkedin.mockEnabled) {
+    logger.info('Using mock LinkedIn publisher (MOCK_LINKEDIN=true)');
     return new MockLinkedinClient();
   }
   const { LinkedinPublisher } = await import('./linkedin/linkedinPublisher.js');
@@ -101,43 +101,50 @@ export async function runDailyWorkflow(
 ): Promise<WorkflowResult> {
   const startedAt = new Date();
   const run: RunRecord = {
-    id: generateRunId(startedAt),
+    runId: generateRunId(startedAt),
     startedAt: startedAt.toISOString(),
     status: 'failed',
+    dryRun: options.forcePublish ? false : options.forceDryRun || config.dryRun,
   };
 
-  const posts = new PostRepository(config.dataDir);
-  const topics = new TopicRepository(config.dataDir);
-  const runs = new RunRepository(config.dataDir);
-  await Promise.all([posts.ensureLoaded(), topics.ensureLoaded(), runs.ensureLoaded()]);
+  const postRepo = new PostRepository(config.paths.postHistory);
+  const topicRepo = new TopicRepository(config.paths.contentHistory);
+  const runRepo = new RunRepository(config.paths.postHistory);
+  const imageRepo = new PostRepository(config.paths.imageHistory);
+  void imageRepo;
 
   try {
-    const dryRun = options.forcePublish ? false : options.forceDryRun || config.dryRun;
-    run.dryRun = dryRun;
-    logger.info('Starting daily workflow', { runId: run.id, dryRun });
+    logger.info('Starting daily workflow', { runId: run.runId, dryRun: run.dryRun });
 
-    const existingPosts = posts.all();
+    const recentPosts = await postRepo.getAll();
 
-    if (!dryRun) {
-      const publishedToday = countPublishedOnLocalDay(existingPosts, config.timezone, startedAt);
-      if (publishedToday >= config.postsPerDay) {
+    if (!run.dryRun) {
+      const publishedToday = countPublishedOnLocalDay(
+        recentPosts,
+        config.schedule.timezone,
+        startedAt,
+      );
+      if (publishedToday >= config.maxPostsPerDay) {
         logger.info('Daily post limit already reached, skipping run', {
           publishedToday,
-          postsPerDay: config.postsPerDay,
-          timezone: config.timezone,
+          maxPostsPerDay: config.maxPostsPerDay,
+          timezone: config.schedule.timezone,
         });
-        run.status = 'skipped_daily_limit';
+        run.status = 'skipped';
         run.completedAt = new Date().toISOString();
-        runs.append(run);
-        await runs.save();
+        await runRepo.add(run);
         return { run };
       }
     }
 
-    const recentTopics = topics.all();
-    const selection = selectTopic(config.strategy, recentTopics);
-    run.topic = selection.topic.topic;
-    run.category = selection.topic.category;
+    const recentTopicUsages = await topicRepo.getRecent(20);
+    const selection = selectTopic({
+      strategy: config.strategy,
+      recentPosts,
+      recentTopicUsages,
+    });
+    run.selectedTopic = selection.topic.topic;
+    run.selectedCategory = selection.topic.category;
     run.contentType = selection.contentType;
     run.difficulty = selection.difficulty;
     logger.info('Selected topic', {
@@ -148,14 +155,45 @@ export async function runDailyWorkflow(
     });
 
     const aiClient = createAiClient(config);
-    const generation = await generatePost(aiClient, {
+    let generation = await generatePost({
+      aiClient,
       strategy: config.strategy,
       topic: selection.topic,
       contentType: selection.contentType,
       difficulty: selection.difficulty,
-      recentPosts: existingPosts,
+      recentPosts,
     });
-    run.attempts = generation.attempts;
+
+    // If the first topic produced only rejected drafts, try one different topic.
+    if (!generation.accepted) {
+      logger.warn('All drafts rejected for selected topic, trying a different topic', {
+        topic: selection.topic.topic,
+        attempts: generation.attempts,
+        issues: generation.quality.issues,
+      });
+      const alternativeSelection = selectTopic({
+        strategy: config.strategy,
+        recentPosts,
+        recentTopicUsages,
+        excludeTopics: [selection.topic.topic],
+      });
+      generation = await generatePost({
+        aiClient,
+        strategy: config.strategy,
+        topic: alternativeSelection.topic,
+        contentType: alternativeSelection.contentType,
+        difficulty: alternativeSelection.difficulty,
+        recentPosts,
+      });
+      if (generation.accepted) {
+        run.selectedTopic = alternativeSelection.topic.topic;
+        run.selectedCategory = alternativeSelection.topic.category;
+        run.contentType = alternativeSelection.contentType;
+        run.difficulty = alternativeSelection.difficulty;
+      }
+    }
+
+    run.generationAttempts = generation.attempts;
     run.qualityScore = generation.quality.score;
     logger.info('Generated post', {
       attempts: generation.attempts,
@@ -166,28 +204,23 @@ export async function runDailyWorkflow(
 
     if (!generation.accepted) {
       run.status = 'rejected';
-      run.failureCategory = 'AI_INVALID_RESPONSE';
-      run.errorMessage = `Post rejected after ${generation.attempts} attempts: ${generation.quality.issues.join(' ')}`;
+      run.errorCategory = 'AI_INVALID_RESPONSE';
+      run.error = `Post rejected after ${generation.attempts} attempts: ${generation.quality.issues.join(' ')}`;
       run.completedAt = new Date().toISOString();
-      runs.append(run);
-      await runs.save();
+      await runRepo.add(run);
       return { run, generatedPost: generation.post };
     }
 
-    const post = generation.post;
-    const fullText = `${post.hook}\n\n${post.body}`;
-
-    if (dryRun) {
-      logger.info('Dry run complete, nothing was published');
+    if (run.dryRun) {
+      logger.info('Workflow completed (dry run, nothing published)');
       logger.info('Dry run: would post first comment', { text: FIRST_COMMENT_TEXT });
       run.status = 'dry_run';
       run.completedAt = new Date().toISOString();
-      runs.append(run);
-      await runs.save();
-      return { run, generatedPost: post };
+      await runRepo.add(run);
+      return { run, generatedPost: generation.post };
     }
 
-    const imagePrompt = buildImagePrompt(post);
+    const publisher = await createPublisher(config);
     logger.info('Generating post image');
     let publishableImage:
       | { bytes: Buffer; mimeType: 'image/png' | 'image/jpeg' | 'image/gif'; altText: string }
@@ -195,81 +228,127 @@ export async function runDailyWorkflow(
     try {
       const imageAsset = await retry(
         async () => {
-          const asset = await aiClient.generateImage(imagePrompt, post);
+          const asset = await aiClient.generateImage(
+            buildImagePrompt(generation.post),
+            generation.post,
+          );
           if (!asset) {
             throw new Error('Image generation returned no image');
           }
           return asset;
         },
-        { attempts: 2, delaysMs: [5_000], isRetryable: isRetryableError },
+        {
+          attempts: 2,
+          delaysMs: [5_000],
+          isRetryable: isRetryableError,
+        },
       );
       publishableImage = {
-        bytes: imageAsset.bytes,
-        mimeType: imageAsset.mimeType,
-        altText: buildImageAltText(post),
+        ...imageAsset,
+        altText: buildImageAltText(generation.post),
       };
-      logger.info('Image generated', { mimeType: imageAsset.mimeType, bytes: imageAsset.bytes.length });
     } catch (error) {
-      logger.warn('Continuing without image', {
-        error: error instanceof Error ? error.message : String(error),
-      });
+      const message = error instanceof Error ? error.message : String(error);
+      logger.warn('Continuing without image', { error: message });
     }
 
-    const publisher = await createPublisher(config, dryRun);
-    const publishResult = await retry(() => publisher.publishPost(fullText, publishableImage), {
-      attempts: 3,
-      delaysMs: [5_000, 15_000],
-      isRetryable: isRetryableError,
-    });
+    logger.info('Publishing post to LinkedIn');
+    run.publicationAttempts = 0;
+    let publishResult;
+    try {
+      publishResult = await retry(
+        async () => {
+          run.publicationAttempts = (run.publicationAttempts ?? 0) + 1;
+          return publisher.publishPost(generation.post, publishableImage);
+        },
+        {
+          attempts: 3,
+          delaysMs: [5_000, 15_000],
+          isRetryable: isRetryableError,
+        },
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      logger.error('LinkedIn publication failed', { error: message });
+      const failedPost: StoredPost = {
+        id: generatePostId(new Date()),
+        content: generation.post.body,
+        hook: generation.post.hook,
+        topic: generation.post.topic,
+        category: generation.post.category,
+        contentType: generation.post.contentType,
+        hashtags: generation.post.hashtags,
+        difficulty: generation.post.difficulty,
+        qualityScore: generation.quality.score,
+        contentHash: generation.quality.contentHash,
+        generatedAt: startedAt.toISOString(),
+        status: 'failed',
+      };
+      await postRepo.add(failedPost);
+      throw error;
+    }
+
     run.linkedinPostId = publishResult.linkedinPostId;
     run.linkedinPostUrl = publishResult.linkedinPostUrl;
     run.status = 'published';
     run.publishedAt = new Date().toISOString();
+    logger.info('LinkedIn publication successful', { postId: publishResult.linkedinPostId });
 
-    // Post the portfolio/GitHub links as a first comment. A comment failure
-    // must not fail the run: the post itself is already published.
-    if (publishResult.linkedinPostId && publisher.postFirstComment) {
+    // Post portfolio/GitHub links as a first comment. A comment failure must
+    // not fail the run: the post itself is already published.
+    if (publisher.postFirstComment) {
       try {
         await publisher.postFirstComment(publishResult.linkedinPostId, FIRST_COMMENT_TEXT);
-        logger.info('First comment posted');
+        logger.info('First comment posted', { postId: publishResult.linkedinPostId });
       } catch (error) {
-        logger.warn('First comment failed; post remains published', {
-          error: error instanceof Error ? error.message : String(error),
-        });
+        const message = error instanceof Error ? error.message : String(error);
+        logger.warn('First comment failed; post remains published', { error: message });
       }
     }
 
     const storedPost: StoredPost = {
       id: generatePostId(new Date(run.publishedAt)),
-      text: fullText,
-      hook: post.hook,
-      topic: post.topic,
-      category: post.category,
-      contentType: post.contentType,
-      difficulty: post.difficulty,
-      hashtags: post.hashtags,
+      content: generation.post.body,
+      hook: generation.post.hook,
+      topic: generation.post.topic,
+      category: generation.post.category,
+      contentType: generation.post.contentType,
+      hashtags: generation.post.hashtags,
+      difficulty: generation.post.difficulty,
       qualityScore: generation.quality.score,
-      createdAt: startedAt.toISOString(),
+      contentHash: generation.quality.contentHash,
+      generatedAt: startedAt.toISOString(),
       publishedAt: run.publishedAt,
       status: 'published',
       linkedinPostId: publishResult.linkedinPostId,
       linkedinPostUrl: publishResult.linkedinPostUrl,
     };
-    posts.append(storedPost);
-    topics.append({ topic: post.topic, category: post.category, usedAt: run.publishedAt });
+    await postRepo.add(storedPost);
+    await topicRepo.recordUsage({
+      topic: generation.post.topic,
+      category: generation.post.category,
+      usedAt: run.publishedAt,
+      postId: storedPost.id,
+    });
+
     run.completedAt = new Date().toISOString();
-    runs.append(run);
-    await Promise.all([posts.save(), topics.save(), runs.save()]);
-    logger.info('Post published', { linkedinPostId: run.linkedinPostId });
-    return { run, generatedPost: post };
+    await runRepo.add(run);
+    logger.info('Workflow completed', { runId: run.runId, status: run.status });
+    return { run, generatedPost: generation.post };
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     run.status = 'failed';
-    run.failureCategory = errorCategoryOf(error);
-    run.errorMessage = error instanceof Error ? error.message : String(error);
+    run.errorCategory = errorCategoryOf(error);
+    run.error = message;
     run.completedAt = new Date().toISOString();
-    logger.error('Workflow failed', { category: run.failureCategory, error: run.errorMessage });
-    runs.append(run);
-    await runs.save();
+    logger.error('Workflow failed', { category: run.errorCategory, error: message });
+    try {
+      await runRepo.add(run);
+    } catch (persistError) {
+      logger.error('Failed to persist run record', {
+        error: persistError instanceof Error ? persistError.message : String(persistError),
+      });
+    }
     return { run };
   }
 }
