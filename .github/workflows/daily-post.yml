@@ -1,16 +1,5 @@
 name: Daily LinkedIn Post
 
-# Runs automatically every day and can also be triggered manually
-# (workflow_dispatch) to run the exact same pipeline on demand.
-#
-# IMPORTANT: intentionally does NOT trigger on `push`. The job commits
-# updated history files (data/*.json) back to the repository - triggering
-# on push would create an infinite loop (SPEC section 49).
-#
-# NOTE: GitHub disables scheduled workflows on repositories with no activity
-# for 60 days (public repos). If this stops running automatically after a
-# long period of inactivity, open the Actions tab and re-enable the
-# workflow, or push any commit to reset the inactivity clock (SPEC section 50).
 on:
   schedule:
     # One post every 3 days at 09:00 America/Toronto.
@@ -19,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Force a real publish attempt even if the DRY_RUN repository variable is true'
+        description: 'Actually publish to LinkedIn (false = dry run: generate and log only)'
         type: boolean
         default: false
 
@@ -27,47 +16,54 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: cloud-linkedin-agent-daily
-  cancel-in-progress: false
-
 jobs:
-  daily-post:
+  generate-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
-      DRY_RUN: ${{ vars.DRY_RUN }}
-      FORCE_PUBLISH: ${{ inputs.publish }}
+      DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
+      LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
+      LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
       LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-      LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
-      LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION }}
-      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-      TZ: America/Toronto
+      LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+      LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202601' }}
+      POSTS_PER_DAY: ${{ vars.POSTS_PER_DAY || '2' }}
+      TIMEZONE: ${{ vars.TIMEZONE || 'America/Toronto' }}
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '20'
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Run tests
         run: npm test
 
-      - name: Build TypeScript
+      - name: Build
         run: npm run build
 
-      - name: Run daily LinkedIn post
-        run: npm start
+      - name: Generate post (dry run)
+        if: github.event_name == 'schedule' || inputs.publish == false
+        run: npm run generate
+
+      - name: Generate and publish post
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+        run: npm run publish
 
       - name: Commit updated history files
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -79,11 +75,24 @@ jobs:
             git push
           fi
 
-      - name: Notify on failure
+      - name: Open issue on failure
         if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh issue create \
-            --title "Daily LinkedIn post workflow failed on $(date -u +%F)" \
-            --body "The daily LinkedIn post workflow failed. See the run logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `Workflow failed: ${context.workflow} #${context.runNumber}`;
+            const body = [
+              `The **${context.workflow}** workflow failed.`,
+              '',
+              `- Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              `- Event: ${context.eventName}`,
+              `- Commit: ${context.sha}`,
+              '',
+              'Check the failed step logs, fix the cause, then re-run the workflow manually (Actions tab -> Daily LinkedIn Post -> Run workflow).',
+            ].join('\n');
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+            });
