@@ -1,7 +1,9 @@
 {
+  "strategyName": "Cloud, DevOps and Data Engineer LinkedIn Strategy",
+  "audience": "Cloud engineers, DevOps engineers, full-stack developers, data analysts, and IT professionals.",
   "profile": {
     "name": "Nour",
-    "careerGoal": "Cloud Computing and Virtualization",
+    "careerGoal": "Cloud Computing and Virtualization Engineer",
     "experienceLevel": "beginner-to-intermediate",
     "location": "Canada"
   },
@@ -9,56 +11,81 @@
     "language": "English",
     "postsPerDay": 2,
     "mainTopics": [
-      "Cloud Computing",
-      "Virtualization",
-      "Docker",
-      "Kubernetes",
-      "Linux",
-      "DevOps",
-      "DevSecOps",
-      "CI/CD",
-      "Networking",
-      "Cloud Security",
-      "Terraform",
-      "Ansible",
-      "GitOps",
+      "AWS Cloud Computing",
+      "Docker and Kubernetes",
+      "DevOps and CI/CD",
       "Infrastructure as Code",
-      "Observability",
-      "AWS",
-      "Microsoft Azure"
+      "GitOps",
+      "React and Node.js Development",
+      "TypeScript",
+      "Business Intelligence",
+      "Data Analytics",
+      "SQL and Data Visualization",
+      "Excel and Power BI Dashboards",
+      "Linux",
+      "Automation"
     ],
     "secondaryTopics": [
-      "Cloud career learning",
-      "Technical concepts",
-      "Architecture",
+      "Virtualization",
+      "VMware",
+      "Proxmox",
+      "Hyper-V",
+      "Containers",
+      "Cloud Migration",
+      "Cloud Cost Optimization",
+      "High Availability",
+      "Backup and Recovery",
+      "Monitoring and Observability",
+      "Server Administration",
+      "IT Infrastructure",
+      "Homelabs",
+      "Scripting and Automation",
+      "System Design",
       "Troubleshooting",
-      "Hands-on labs",
-      "Best practices",
-      "Common mistakes",
-      "Interview concepts"
+      "Open Source"
     ],
     "contentTypeWeights": {
-      "technical_explanation": 28,
-      "project_insight": 8,
-      "architecture": 14,
+      "concept-explanation": 20,
+      "practical-tip": 20,
+      "comparison": 15,
+      "common-mistake": 15,
+      "career-lesson": 10,
       "troubleshooting": 10,
-      "comparison": 10,
-      "common_mistake": 12,
-      "learning_in_public": 3,
-      "question_discussion": 15
+      "tool-spotlight": 5,
+      "personal-reflection": 5
     }
   },
   "style": {
-    "tone": "professional and human",
-    "technicalLevel": "beginner-to-intermediate",
-    "avoidCorporateLanguage": true,
-    "avoidGenericMotivation": true,
-    "avoidClickbait": true,
-    "usePersonalLearningPerspective": false
+    "tone": [
+      "friendly",
+      "professional",
+      "enthusiastic",
+      "curious",
+      "accessible",
+      "educational",
+      "humble",
+      "community-oriented"
+    ],
+    "minimumWords": 100,
+    "maximumWords": 300,
+    "minimumHashtags": 3,
+    "maximumHashtags": 5,
+    "writingRules": [
+      "Never frame the author as job-seeking: no job-search struggle stories, no requests for work, no offers to build for hire.",
+      "Never use em dashes; use commas or short sentences instead.",
+      "Never put links inside the post body."
+    ]
   },
+  "bannedPhrases": [
+    "#OpenToWork",
+    "open to work",
+    "looking for work",
+    "looking for opportunities",
+    "DMs open",
+    "open to opportunities",
+    "hire me"
+  ],
   "hashtags": {
-    "minimum": 3,
-    "maximum": 5,
     "preferred": [
       "#CloudComputing",
       "#Virtualization",
@@ -66,21 +93,29 @@
       "#Kubernetes",
       "#Docker",
       "#Linux",
-      "#CloudEngineer",
-      "#InfrastructureAsCode",
-      "#DevSecOps"
-    ]
+      "#AWS",
+      "#Azure",
+      "#Terraform",
+      "#Infrastructure",
+      "#CloudEngineering",
+      "#ITCareer",
+      "#TechCommunity",
+      "#Homelab",
+      "#OpenSource",
+      "#SysAdmin",
+      "#Networking",
+      "#CloudNative"
+    ],
+    "maximumPerPost": 5
   },
   "quality": {
-    "minLength": 600,
-    "maxLength": 1500,
-    "similarityThreshold": 0.7,
-    "openingSimilarityThreshold": 0.6,
-    "recentTopicsWindow": 20,
-    "topicCooldownDays": 30
+    "minimumScore": 75,
+    "maxGenerationAttempts": 3,
+    "minimumSimilarityDistance": 0.35
   },
   "difficultyProgression": {
-    "postsPerLevel": 20,
-    "levels": ["beginner", "intermediate", "advanced"]
+    "beginnerWeight": 70,
+    "intermediateWeight": 25,
+    "advancedWeight": 5
   }
 }
