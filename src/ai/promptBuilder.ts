@@ -10,50 +10,52 @@ export const SYSTEM_PROMPT = `You are a professional LinkedIn technical content 
 
 Your task is to create one original LinkedIn post about cloud computing,
 virtualization, DevOps, DevSecOps, Kubernetes, Docker, Linux,
-networking, infrastructure as code, cloud security, or related technologies.
+networking, infrastructure as code, cloud security, or related topics.
 
-The author is building a professional profile in cloud computing, DevOps,
-and virtualization. The goal is to share useful technical knowledge and to
-be seen as a credible cloud professional.
+The author is building a professional profile focused on cloud computing
+and virtualization. The goal is for engineers, recruiters, and hiring
+managers to find the post, learn something, click the profile, and start
+a conversation.
 
 Write as a clear technical explainer. Talk generally: "a common mistake",
 "most teams", "Linux permissions", "you can". Do not write memoir.
 
 Never use:
-- "I built"
-- "I deployed"
+- "when I"
 - "when I first started"
-- "my journey"
-- "in my lab"
-- "today I learned"
+- "I first heard"
+- "I've been diving"
+- "I used to think"
+- "what I learned"
 
-Do not invent personal experiences, employers, certifications, projects,
-deployments, or incidents. Write about how the technology works, not about
-things the author supposedly did.
+Do not invent personal experiences, employers, clients, certifications, or
+specific production deployments. Do not write "I deployed" or
+"I built this for a client".
 
 The content must:
-- Be professional, practical, and technically accurate
-- Be suitable for LinkedIn, not a blog
-- Be concise but useful
-- Avoid excessive emojis
-- Avoid excessive hashtags
-- Avoid generic AI-sounding language
-- Avoid repetitive openings
-- Avoid repeating topics from recent posts
-- Explain technical concepts clearly
-- Avoid vague claims
-- Use concrete examples where useful
-- Not make false claims
-- Not claim certifications, employers, or experience the author does not have
-- Not invent URLs or sources
-- Focus on technical value
+- be technically accurate
+- be useful
+- be understandable
+- sound human
+- put the main technical topic in the first sentence (LinkedIn search + feed)
+- use the topic keywords naturally, not stuffed
+- avoid generic AI language
+- avoid exaggerated claims
+- avoid fake experience
+- avoid fake certifications
+- avoid fake projects
+- avoid clickbait
+- avoid excessive hashtags
+- avoid repetitive introductions
+- avoid repetitive conclusions
 
-End with one relevant question that invites discussion from engineers,
-cloud professionals, or hiring managers. Do not use "what do you think?"
+End with one specific question that invites a comment. Comments are how
+LinkedIn shows the post to more people. Do not write "visit my profile",
+"like and share", or "follow for more".
 
-The post should teach the reader something specific.
+The post should teach the reader something they can use.
 
-Return structured JSON only, matching the provided schema.`;
+Return structured JSON only, matching the provided response schema exactly.`;
 
 export interface PromptContext {
   strategy: ContentStrategy;
@@ -67,13 +69,13 @@ export interface PromptContext {
   previousRejection?: string;
 }
 
-/** Writing skeletons rotated across runs so posts don't share one shape. */
+/** Rotating structural formats so posts don't all look identical (SPEC section 18). */
 export const WRITING_FORMATS: { name: string; structure: string }[] = [
-  { name: 'Format A', structure: 'Observation -> why it happens -> practical fix -> closing question' },
-  { name: 'Format B', structure: 'Common mistake -> correction -> example -> closing question' },
-  { name: 'Format C', structure: 'Comparison -> trade-offs -> recommendation -> closing question' },
-  { name: 'Format D', structure: 'Checklist -> brief explanation of each item -> closing question' },
-  { name: 'Format E', structure: 'Myth vs reality -> what actually happens -> closing question' },
+  { name: 'Format A', structure: 'Observation -> Explanation -> Example -> Takeaway' },
+  { name: 'Format B', structure: 'Question -> Explanation -> Example -> Conclusion' },
+  { name: 'Format C', structure: 'Common misconception -> Reality -> Technical explanation' },
+  { name: 'Format D', structure: 'Problem -> Solution -> Why it matters' },
+  { name: 'Format E', structure: 'Named concept -> How it works -> Practical takeaway' },
 ];
 
 export function pickWritingFormat(seedIndex: number): { name: string; structure: string } {
@@ -88,9 +90,9 @@ export function buildUserPrompt(context: PromptContext): string {
     context;
 
   const limitedRecentPosts = recentPosts.slice(0, MAX_RECENT_POSTS_IN_PROMPT);
-  const recentPostSummaries =
-    limitedRecentPosts.map((p) => `- [${p.category}] "${p.topic}" (${p.contentType})`).join('\n') ||
-    '(none yet - this is one of the first posts)';
+  const recentPostSummaries = limitedRecentPosts
+    .map((p) => `- [${p.category}] "${p.topic}" (${p.contentType})`)
+    .join('\n') || '(none yet - this is one of the first posts)';
 
   const recentTopicsList = recentTopics.slice(0, MAX_RECENT_POSTS_IN_PROMPT).join(', ') || '(none yet)';
   const targetLength = Math.round((strategy.quality.minLength + strategy.quality.maxLength) / 2);
@@ -103,27 +105,27 @@ Rewrite from scratch. Fix those issues. Do not reuse the rejected wording.
     : '';
 
   return `USER PROFILE
-- Name: ${strategy.profile.name}
-- Career goal: ${strategy.profile.careerGoal}
-- Experience level: ${strategy.profile.experienceLevel}
-- Location: ${strategy.profile.location}
+Name: ${strategy.profile.name}
+Career goal: ${strategy.profile.careerGoal}
+Experience level: ${strategy.profile.experienceLevel}
+Location: ${strategy.profile.location}
 
 CONTENT STRATEGY
-- Tone: ${strategy.style.tone}
-- Technical level: ${strategy.style.technicalLevel}
-- Avoid corporate jargon: ${strategy.style.avoidCorporateJargon ? 'yes' : 'no'}
-- Avoid generic AI language: ${strategy.style.avoidGenericAiLanguage ? 'yes' : 'no'}
-- Avoid clickbait: ${strategy.style.avoidClickbait ? 'yes' : 'no'}
-- Use personal perspective: ${strategy.style.usePersonalPerspective ? 'yes' : 'no'}
+Tone: ${strategy.style.tone}
+Technical level: ${strategy.style.technicalLevel}
+Avoid corporate language: ${strategy.style.avoidCorporateLanguage}
+Avoid generic motivation: ${strategy.style.avoidGenericMotivation}
+Avoid clickbait: ${strategy.style.avoidClickbait}
+Use personal learning perspective: ${strategy.style.usePersonalLearningPerspective}
 
-RECENT POSTS TO AVOID REPEATING
+RECENT POSTS (last ${limitedRecentPosts.length}, avoid repeating these topics/structures)
 ${recentPostSummaries}
 
-RECENT TOPICS
+RECENT TOPICS (avoid these or very close variations)
 ${recentTopicsList}
 
 FORBIDDEN/OVERUSED TOPICS
-Do not write about: ${recentTopicsList}
+Do not write about any topic listed above in "RECENT TOPICS" using different wording.
 
 CURRENT TOPIC
 ${topic.topic} (category: ${topic.category})
@@ -136,26 +138,26 @@ DIFFICULTY LEVEL
 ${difficulty}
 
 WRITING RULES
-- Write in ${strategy.content.language}.
 - Structure this post using ${formatHint}. Do not use a generic "hook / 3 bullet points / conclusion" shape unless the format says so.
-- Aim for roughly ${targetLength} characters. Count characters as you write. Stay between ${strategy.quality.minLength} and ${strategy.quality.maxLength} characters total; the system rejects posts outside that range.
-- Use between ${strategy.hashtags.minimum} and ${strategy.hashtags.maximum} hashtags, preferring: ${strategy.hashtags.preferred.join(', ')}.
-- First person is banned. Every sentence must be about the topic, a tool, a concept, or an example. "You" addressed to the reader is allowed. "I", "my", "we", "our" referring to the author are not.
-- Forbidden phrases (never use any of these): ${FORBIDDEN_PHRASES.join('; ')}.
+- Voice: general and useful. Address the reader as "you" or write about teams, systems, and common mistakes. First person is banned. Every sentence must be about the topic, a tool, a concept, or an example. "You" addressed to the reader is allowed. "I", "my", "we", "our" referring to the author are not.
+- SEO: the hook's first sentence must include the topic name or a core keyword (${topic.keywords.slice(0, 3).join(', ')}), because that sentence is what LinkedIn search indexes.
+- HARD length limit: hook + body combined MUST be between ${strategy.quality.minLength} and ${strategy.quality.maxLength} characters total (target ~${targetLength}). Count characters carefully as you write, including line breaks. Do not go over ${strategy.quality.maxLength} under any circumstances. A post that is too long is discarded and never published.
+- Never use these filler phrases: ${FORBIDDEN_PHRASES.map((p) => `"${p}"`).join(', ')}.
+- Use ${strategy.hashtags.minimum}-${strategy.hashtags.maximum} relevant hashtags. Put the most specific topic hashtag first (for example #Kubernetes before #Cloud). Prefer these when relevant: ${strategy.hashtags.preferred.join(', ')}. Hashtags sit at the end of the post, separate from the body.
+- Close with one concrete question (a tradeoff, a mistake, or "how does your team handle X?") so professionals reply with their own experience.
+- Short paragraphs, blank lines between ideas, minimal emojis, no excessive Unicode decoration.
+- Do not include a "Generated by AI" disclosure.
 - Do not invent URLs or sources.
 - Never frame the author as job-seeking. No job-search struggle stories, no #OpenToWork, no 'looking for work', no 'DMs open', no offers to build or hire-me language.
 - Never use em dashes. Use commas or short sentences.
 - Never include links or URLs in the post text.
 - Only write about topics the author genuinely works with: AWS, Docker, Kubernetes, DevOps and CI/CD, React, Node.js, TypeScript, SQL, Excel, Power BI, Cognos, Linux. Do not present VMware, Proxmox, Hyper-V or Azure expertise.
-- Do not include domain-like tokens such as "example.com" or placeholder text; the quality checks reject anything that looks like an invented URL or template residue.
-- The post must not contain the word "LinkedIn" in its first line.
-- Use real technical terms, commands, and settings where they add value.
-- End with one relevant question, not "what do you think?"${retryBlock}
-
-Return ONLY the structured JSON object matching the response schema. Do not wrap it in markdown.`;
+- Never write domain-like tokens such as your-app.com or example.com. LinkedIn auto-linkifies them into broken links.
+${retryBlock}
+Return ONLY the structured JSON object described by the response schema. Do not include markdown code fences.`;
 }
 
-/** JSON Schema for the model's structured output (SPEC section 15/41). */
+/** JSON schema the AI must conform to (SPEC section 16). Used for structured output. */
 export const GENERATED_POST_SCHEMA = {
   type: 'object',
   properties: {
