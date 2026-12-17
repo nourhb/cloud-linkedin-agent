@@ -13,10 +13,8 @@ name: Daily LinkedIn Post
 # workflow, or push any commit to reset the inactivity clock (SPEC section 50).
 on:
   schedule:
-    # Two LinkedIn B2B peaks in America/Toronto: morning feed + lunch scroll.
-    - cron: '0 8 * * *'
-      timezone: 'America/Toronto'
-    - cron: '0 12 * * *'
+    # One post every 3 days at 09:00 America/Toronto.
+    - cron: '0 9 */3 * *'
       timezone: 'America/Toronto'
   workflow_dispatch:
     inputs:
@@ -34,32 +32,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate-and-publish:
+  daily-post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
+      DRY_RUN: ${{ vars.DRY_RUN }}
+      FORCE_PUBLISH: ${{ inputs.publish }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
-      GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-2.0-flash' }}
-      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
-      LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
-      LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-      LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202609' }}
-      POST_TIMEZONE: ${{ vars.POST_TIMEZONE || 'America/Toronto' }}
-      DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
-      POSTS_PER_DAY: ${{ vars.POSTS_PER_DAY || '2' }}
-      MAX_POSTS_PER_DAY: ${{ vars.MAX_POSTS_PER_DAY || '2' }}
-      MAX_AI_REQUESTS_PER_RUN: ${{ vars.MAX_AI_REQUESTS_PER_RUN || '3' }}
+      LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+      LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION }}
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      TZ: America/Toronto
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -67,43 +61,29 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Generate and (maybe) publish post
-        id: run
-        env:
-          NODE_ENV: production
-        run: |
-          if [ "${{ inputs.publish }}" = "true" ]; then
-            npm run publish
-          else
-            npm run generate
-          fi
+      - name: Build TypeScript
+        run: npm run build
 
-      - name: Commit and push updated history
-        if: always()
+      - name: Run daily LinkedIn post
+        run: npm start
+
+      - name: Commit updated history files
         run: |
-          git config user.name "CloudLinkedIn Agent"
-          git config user.email "cloudlinkedin-agent@users.noreply.github.com"
-          git add data/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/post-history.json data/image-history.json data/content-history.json
           if git diff --cached --quiet; then
             echo "No history changes to commit."
           else
-            git commit -m "chore: update content history [skip ci]"
+            git commit -m "chore: update post history [skip ci]"
             git push
           fi
 
-      - name: Open issue on failure
+      - name: Notify on failure
         if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `[CloudLinkedIn Agent] Daily posting failed - ${new Date().toISOString().slice(0, 10)}`,
-              body: [
-                `**Date:** ${new Date().toISOString()}`,
-                `**Run:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
-                '',
-                'The daily-post workflow failed. Check the linked run logs for details (no secrets are printed in logs).',
-              ].join('\n'),
-            });
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Daily LinkedIn post workflow failed on $(date -u +%F)" \
+            --body "The daily LinkedIn post workflow failed. See the run logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
