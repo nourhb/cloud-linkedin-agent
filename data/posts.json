@@ -4207,5 +4207,28 @@
     "generatedAt": "2026-12-16T23:22:32.295Z",
     "status": "failed",
     "contentHash": "aa67dad97b242a4dae260e55ed034ffefbe49d5e0e73f1a05412735e504d872a"
+  },
+  {
+    "id": "post_20261217153411_827",
+    "topic": "CI/CD caching that actually speeds pipelines",
+    "category": "DevOps",
+    "contentType": "architecture",
+    "difficulty": "intermediate",
+    "content": "Optimizing CI/CD pipelines with proper caching strategies prevents redundant dependency downloads and significantly reduces build duration.\n\nObservation: Many development teams add caching to their pipelines as an afterthought, often targeting directories that invalidate on minor configuration changes. Explanation: Effective caching architectures rely on precise key generation based on lock files rather than broad workspace scopes. When you use GitHub Actions, targeting paths like node modules with a hash of your package lock file ensures the cache only invalidates when dependencies genuinely change. Example: If a pipeline rebuilds the entire container image layers without utilizing multi-stage build caches or external layer stores, build times remain high. Takeaway: Audit your pipeline configuration today and map cache keys directly to your dependency manifests rather than generic timestamps.",
+    "hook": "Optimizing CI/CD pipelines with proper caching strategies prevents redundant dependency downloads and significantly reduces build duration.",
+    "hashtags": [
+      "#DevOps",
+      "#CI/CD",
+      "#GitHubActions",
+      "#CloudComputing"
+    ],
+    "keywords": [
+      "CI/CD",
+      "GitHub Actions",
+      "caching"
+    ],
+    "generatedAt": "2026-12-17T15:34:11.537Z",
+    "status": "failed",
+    "contentHash": "0ca77dc4dd73302bc50e9c746fe578d47c5dacf4e6e53f37e50983768210f38d"
   }
 ]
