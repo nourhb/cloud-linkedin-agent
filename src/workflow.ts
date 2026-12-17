@@ -72,13 +72,17 @@ function errorCategoryOf(error: unknown): FailureCategory {
 
 function generateRunId(startedAt: Date): string {
   const stamp = startedAt.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
-  const suffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+  const suffix = Math.floor(Math.random() * 1000)
+    .toString()
+    .padStart(3, '0');
   return `run_${stamp}_${suffix}`;
 }
 
 function generatePostId(startedAt: Date): string {
   const stamp = startedAt.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
-  const suffix = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+  const suffix = Math.floor(Math.random() * 1000)
+    .toString()
+    .padStart(3, '0');
   return `post_${stamp}_${suffix}`;
 }
 
@@ -94,7 +98,10 @@ export function localDayKey(date: Date, timeZone: string): string {
 export function countPublishedOnLocalDay(posts: StoredPost[], timeZone: string, now: Date): number {
   const today = localDayKey(now, timeZone);
   return posts.filter(
-    (post) => post.status === 'published' && Boolean(post.publishedAt) && localDayKey(new Date(post.publishedAt as string), timeZone) === today,
+    (post) =>
+      post.status === 'published' &&
+      Boolean(post.publishedAt) &&
+      localDayKey(new Date(post.publishedAt as string), timeZone) === today,
   ).length;
 }
 
@@ -119,7 +126,11 @@ export async function runDailyWorkflow(
   logger.info('Starting daily content generation', { runId, dryRun });
 
   if (!dryRun) {
-    const publishedToday = countPublishedOnLocalDay(postRepo.getAll(), config.schedule.timezone, startedAt);
+    const publishedToday = countPublishedOnLocalDay(
+      postRepo.getAll(),
+      config.schedule.timezone,
+      startedAt,
+    );
     if (publishedToday >= config.maxPostsPerDay) {
       logger.info('Daily post limit already reached, skipping', {
         publishedToday,
@@ -152,6 +163,7 @@ export async function runDailyWorkflow(
     const maxTopicTries = 3;
     let selection: ReturnType<typeof selectTopic> | undefined;
     let generation: Awaited<ReturnType<typeof generatePost>> | undefined;
+
     for (let topicTry = 1; topicTry <= maxTopicTries; topicTry++) {
       selection = selectTopic({
         strategy: config.strategy,
@@ -179,7 +191,9 @@ export async function runDailyWorkflow(
       } catch (error) {
         generationAttempts += config.maxAiRequestsPerRun;
         const canSwitchTopic =
-          error instanceof ClassifiedError && error.category === 'VALIDATION_ERROR' && topicTry < maxTopicTries;
+          error instanceof ClassifiedError &&
+          error.category === 'VALIDATION_ERROR' &&
+          topicTry < maxTopicTries;
         if (canSwitchTopic) {
           logger.warn('Topic failed quality checks, switching topic', {
             failedTopic: selection.topic.topic,
@@ -200,9 +214,9 @@ export async function runDailyWorkflow(
       );
     }
 
-    const fullText = `${generation.post.hook}\n\n${generation.post.body}`;
-
     logger.info('Content generated', { attempts: generationAttempts, topic: selection.topic.topic });
+
+    const fullText = `${generation.post.hook}\n\n${generation.post.body}`;
 
     if (dryRun) {
       logger.info('Publishing to LinkedIn skipped (DRY_RUN)', { reason: 'DRY_RUN=true' });
@@ -253,7 +267,11 @@ export async function runDailyWorkflow(
           publicationAttempts++;
           return publisher.publishPost(generation.post, publishableImage);
         },
-        { attempts: 3, delaysMs: [5_000, 15_000], isRetryable: isRetryableError },
+        {
+          attempts: 3,
+          delaysMs: [5_000, 15_000],
+          isRetryable: isRetryableError,
+        },
       );
     } catch (error) {
       const category = errorCategoryOf(error);
@@ -323,7 +341,6 @@ export async function runDailyWorkflow(
       contentHash: generation.contentHash,
     };
     postRepo.add(publishedPost);
-
     topicRepo.recordUsage(
       selection.topic.topic,
       selection.topic.category,
@@ -346,7 +363,6 @@ export async function runDailyWorkflow(
       dryRun: false,
     };
     runRepo.add(run);
-
     logger.info('Workflow completed', { runId, status: 'success' });
     return { run, generatedPost: generation.post };
   } catch (error) {
