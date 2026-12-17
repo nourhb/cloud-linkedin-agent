@@ -6,8 +6,8 @@ import type { AiClient, GeneratedImageAsset } from './aiClient.js';
 
 /**
  * Real Gemini client using the current official Google Gen AI SDK
- * (`@google/genai`, GA as of May 2025 - see README "Gemini setup" for the source
- * used to verify this at implementation time). The legacy
+ * (`@google/genai`, GA as of May 2025 - see README "Gemini setup" for the
+ * source used to verify this at implementation time). The legacy
  * `@google/generative-ai` package is no longer actively maintained and is
  * intentionally NOT used here.
  */
@@ -29,7 +29,11 @@ export class GeminiClient implements AiClient {
       return await this.generateJsonWithModel(this.model, systemPrompt, userPrompt);
     } catch (error) {
       const classified = error instanceof ClassifiedError ? error : classifyGeminiError(error);
-      if (classified.retryable && this.fallbackModel && this.fallbackModel !== this.model) {
+      if (
+        classified.retryable &&
+        this.fallbackModel &&
+        this.fallbackModel !== this.model
+      ) {
         logger.warn('Primary Gemini model failed, trying fallback', {
           model: this.model,
           fallback: this.fallbackModel,
@@ -57,6 +61,7 @@ export class GeminiClient implements AiClient {
           temperature: 0.9,
         },
       });
+
       const text = response.text;
       if (!text) {
         throw new ClassifiedError('AI_INVALID_RESPONSE', 'Gemini response contained no text content.');
@@ -95,6 +100,7 @@ export class GeminiClient implements AiClient {
         responseModalities: ['IMAGE', 'TEXT'],
       },
     });
+
     const parts = response.candidates?.[0]?.content?.parts ?? [];
     for (const part of parts) {
       const inline = part.inlineData;
@@ -104,6 +110,7 @@ export class GeminiClient implements AiClient {
         mimeType: normalizeImageMime(inline.mimeType),
       };
     }
+
     throw new ClassifiedError('AI_INVALID_RESPONSE', 'Gemini image response contained no image data.');
   }
 }
