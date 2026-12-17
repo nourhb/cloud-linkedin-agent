@@ -38,7 +38,7 @@ export interface InitializeImageUploadResult {
 }
 
 export interface CreatePostResponse {
-  postUrn: string; apiVersion: string;
+  postUrn: string;
 }
 
 function classifyHttpError(status: number, body: string): ClassifiedError {
