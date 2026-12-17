@@ -5,7 +5,7 @@ export interface PublishableImage extends GeneratedImageAsset {
   altText: string;
 }
 
-/** Common interface implemented by the real LinkedIn client and the mock. */
+/** Common interface implemented by the real LinkedIn client and the mock client. */
 export interface LinkedInPublisher {
   publishPost(post: GeneratedPost, image?: PublishableImage): Promise<PublishResult>;
 
