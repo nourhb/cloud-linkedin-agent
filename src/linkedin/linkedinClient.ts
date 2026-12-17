@@ -38,7 +38,7 @@ export interface InitializeImageUploadResult {
 }
 
 export interface CreatePostResponse {
-  postUrn: string;
+  postUrn: string; apiVersion: string;
 }
 
 function classifyHttpError(status: number, body: string): ClassifiedError {
@@ -271,10 +271,10 @@ export async function createPost(params: CreatePostParams): Promise<CreatePostRe
 export async function postComment(params: {
   accessToken: string;
   authorUrn: string;
-  postUrn: string;
+  postUrn: string; apiVersion: string;
   text: string;
 }): Promise<void> {
-  const url = `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(params.postUrn)}/comments`;
+  const url = `https://api.linkedin.com/rest/socialActions/${encodeURIComponent(params.postUrn)}/comments`;
 
   let response: Response;
   try {
@@ -284,6 +284,7 @@ export async function postComment(params: {
         Authorization: `Bearer ${params.accessToken}`,
         'Content-Type': 'application/json',
         'X-Restli-Protocol-Version': '2.0.0',
+        'LinkedIn-Version': params.apiVersion,
       },
       body: JSON.stringify({
         actor: params.authorUrn,
