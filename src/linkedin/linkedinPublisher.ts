@@ -2,21 +2,15 @@ import type { AppConfig } from '../config/config.js';
 import type { GeneratedPost, PublishResult } from '../types.js';
 import { ClassifiedError } from '../types.js';
 import { logger } from '../utils/logger.js';
-import {
-  createPost,
-  getAuthorUrn,
-  initializeImageUpload,
-  postComment,
-  uploadImageBytes,
-} from './linkedinClient.js';
+import { createPost, getAuthorUrn, initializeImageUpload, postComment, uploadImageBytes } from './linkedinClient.js';
 import { buildCommentary } from './littleText.js';
 import type { LinkedInPublisher, PublishableImage } from './linkedinTypes.js';
 
 /**
- * Real LinkedIn publisher (SPEC section 24). Thin orchestration over the
- * raw HTTP functions in linkedinClient.ts. Resolves the author URN once and
- * caches it for the lifetime of this instance since a single run publishes
- * at most a few posts.
+ * Real LinkedIn publisher (SPEC section 24) using the current Posts API
+ * (see linkedinClient.ts). Resolves the author URN lazily and caches it for
+ * the lifetime of this instance since a single run only ever publishes one
+ * post.
  */
 export class LinkedinPublisher implements LinkedInPublisher {
   private authorUrnPromise: Promise<string> | undefined;
@@ -24,6 +18,11 @@ export class LinkedinPublisher implements LinkedInPublisher {
   constructor(private readonly config: AppConfig) {}
 
   private getAuthorUrnCached(): Promise<string> {
+    if (!this.config.linkedin.accessToken) {
+      throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
+        retryable: false,
+      });
+    }
     if (!this.authorUrnPromise) {
       this.authorUrnPromise = getAuthorUrn(this.config.linkedin.accessToken);
     }
@@ -33,59 +32,50 @@ export class LinkedinPublisher implements LinkedInPublisher {
   async publishPost(post: GeneratedPost, image?: PublishableImage): Promise<PublishResult> {
     const accessToken = this.config.linkedin.accessToken;
     if (!accessToken) {
-      return {
-        success: false,
-        error: 'LINKEDIN_ACCESS_TOKEN is not configured.',
-        errorCategory: 'LINKEDIN_AUTH_ERROR',
-      };
+      throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
+        retryable: false,
+      });
     }
 
     try {
       const authorUrn = await this.getAuthorUrnCached();
-      const commentary = buildCommentary(post.hook, post.body, post.hashtags);
-
       let imageUrn: string | undefined;
+
       if (image) {
-        logger.info('Uploading image to LinkedIn', {
-          bytes: image.bytes.length,
-          mimeType: image.mimeType,
-        });
-        const upload = await initializeImageUpload({
-          authorUrn,
+        logger.info('Uploading post image to LinkedIn');
+        const initialized = await initializeImageUpload({
           accessToken,
-          apiVersion: this.config.linkedin.apiVersion,
+          ownerUrn: authorUrn,
+          version: this.config.linkedin.version,
         });
         await uploadImageBytes({
-          uploadUrl: upload.uploadUrl,
-          bytes: image.bytes,
-          mimeType: image.mimeType,
+          uploadUrl: initialized.uploadUrl,
           accessToken,
+          data: image.data,
+          mimeType: image.mimeType,
         });
-        imageUrn = upload.imageUrn;
+        imageUrn = initialized.imageUrn;
       }
 
-      const { postUrn } = await createPost({
-        authorUrn,
-        commentary,
+      const result = await createPost({
         accessToken,
-        apiVersion: this.config.linkedin.apiVersion,
-        imageUrn,
-        imageTitle: image?.altText,
+        authorUrn,
+        commentary: buildCommentary(post),
+        version: this.config.linkedin.version,
+        ...(imageUrn ? { imageUrn } : {}),
       });
 
-      logger.info('LinkedIn post created', { postUrn });
-
       return {
-        success: true,
-        linkedinPostId: postUrn,
+        linkedinPostId: result.postUrn,
         publishedAt: new Date().toISOString(),
+        imageUsed: Boolean(imageUrn),
       };
     } catch (error) {
       if (error instanceof ClassifiedError) {
+        logger.error('LinkedIn publish attempt failed', { category: error.category, message: error.message });
         throw error;
       }
-      const message = error instanceof Error ? error.message : String(error);
-      throw new ClassifiedError('LINKEDIN_NETWORK_ERROR', `LinkedIn publication failed: ${message}`, {
+      throw new ClassifiedError('UNKNOWN_ERROR', `Unexpected LinkedIn publish error: ${(error as Error).message}`, {
         retryable: true,
         cause: error,
       });
@@ -101,6 +91,5 @@ export class LinkedinPublisher implements LinkedInPublisher {
     }
     const authorUrn = await this.getAuthorUrnCached();
     await postComment({ accessToken, authorUrn, postUrn, text });
-    logger.info('First comment posted to LinkedIn', { postUrn });
   }
 }
