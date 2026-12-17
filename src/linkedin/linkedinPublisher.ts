@@ -32,15 +32,18 @@ export class LinkedinPublisher implements LinkedInPublisher {
   async publishPost(post: GeneratedPost, image?: PublishableImage): Promise<PublishResult> {
     const accessToken = this.config.linkedin.accessToken;
     if (!accessToken) {
-      return { success: false, error: 'LINKEDIN_ACCESS_TOKEN is not configured.', errorCategory: 'LINKEDIN_AUTH_ERROR' };
+      return {
+        success: false,
+        error: 'LINKEDIN_ACCESS_TOKEN is not configured.',
+        errorCategory: 'LINKEDIN_AUTH_ERROR',
+      };
     }
-
-    const commentary = buildCommentary(post.hook, post.body, post.hashtags);
 
     try {
       const authorUrn = await this.getAuthorUrnCached();
-      let imageUrn: string | undefined;
+      const commentary = buildCommentary(post.hook, post.body, post.hashtags);
 
+      let imageUrn: string | undefined;
       if (image) {
         logger.info('Uploading post image to LinkedIn');
         const initialized = await initializeImageUpload({
