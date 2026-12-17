@@ -21,61 +21,79 @@ import type { LinkedInPublisher, PublishableImage } from './linkedinTypes.js';
 export class LinkedinPublisher implements LinkedInPublisher {
   private authorUrnPromise: Promise<string> | undefined;
 
-  constructor(private readonly config: AppConfig['linkedin']) {}
+  constructor(private readonly config: AppConfig) {}
 
   private getAuthorUrnCached(): Promise<string> {
     if (!this.authorUrnPromise) {
-      const accessToken = this.config.accessToken;
-      if (!accessToken) {
-        throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
-          retryable: false,
-        });
-      }
-      this.authorUrnPromise = getAuthorUrn(accessToken);
+      this.authorUrnPromise = getAuthorUrn(this.config.linkedin.accessToken);
     }
     return this.authorUrnPromise;
   }
 
   async publishPost(post: GeneratedPost, image?: PublishableImage): Promise<PublishResult> {
-    const accessToken = this.config.accessToken;
+    const accessToken = this.config.linkedin.accessToken;
     if (!accessToken) {
-      throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
-        retryable: false,
+      return {
+        success: false,
+        error: 'LINKEDIN_ACCESS_TOKEN is not configured.',
+        errorCategory: 'LINKEDIN_AUTH_ERROR',
+      };
+    }
+
+    try {
+      const authorUrn = await this.getAuthorUrnCached();
+      const commentary = buildCommentary(post.hook, post.body, post.hashtags);
+
+      let imageUrn: string | undefined;
+      if (image) {
+        logger.info('Uploading image to LinkedIn', {
+          bytes: image.bytes.length,
+          mimeType: image.mimeType,
+        });
+        const upload = await initializeImageUpload({
+          authorUrn,
+          accessToken,
+          apiVersion: this.config.linkedin.apiVersion,
+        });
+        await uploadImageBytes({
+          uploadUrl: upload.uploadUrl,
+          bytes: image.bytes,
+          mimeType: image.mimeType,
+          accessToken,
+        });
+        imageUrn = upload.imageUrn;
+      }
+
+      const { postUrn } = await createPost({
+        authorUrn,
+        commentary,
+        accessToken,
+        apiVersion: this.config.linkedin.apiVersion,
+        imageUrn,
+        imageTitle: image?.altText,
+      });
+
+      logger.info('LinkedIn post created', { postUrn });
+
+      return {
+        success: true,
+        linkedinPostId: postUrn,
+        publishedAt: new Date().toISOString(),
+      };
+    } catch (error) {
+      if (error instanceof ClassifiedError) {
+        throw error;
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      throw new ClassifiedError('LINKEDIN_NETWORK_ERROR', `LinkedIn publication failed: ${message}`, {
+        retryable: true,
+        cause: error,
       });
     }
-
-    const authorUrn = await this.getAuthorUrnCached();
-    const commentary = buildCommentary(post);
-
-    let imageUrn: string | undefined;
-    if (image) {
-      logger.info('Uploading image to LinkedIn');
-      const upload = await initializeImageUpload({ accessToken, ownerUrn: authorUrn });
-      await uploadImageBytes({ uploadUrl: upload.uploadUrl, bytes: image.bytes, mimeType: image.mimeType });
-      imageUrn = upload.imageUrn;
-    }
-
-    const result = await createPost({
-      accessToken,
-      apiVersion: this.config.apiVersion,
-      authorUrn,
-      commentary,
-      imageUrn,
-      altText: image?.altText,
-    });
-
-    logger.info('LinkedIn post created', { postUrn: result.postUrn });
-
-    return {
-      success: true,
-      linkedinPostId: result.postUrn,
-      linkedinPostUrl: result.postUrl,
-      publishedAt: new Date().toISOString(),
-    };
   }
 
   async postFirstComment(postUrn: string, text: string): Promise<void> {
-    const accessToken = this.config.accessToken;
+    const accessToken = this.config.linkedin.accessToken;
     if (!accessToken) {
       throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
         retryable: false,
