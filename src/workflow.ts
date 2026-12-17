@@ -121,7 +121,7 @@ export async function runDailyWorkflow(
   const topicRepo = new TopicRepository(config.paths.topicsFile);
   const runRepo = new RunRepository(config.paths.runsFile);
 
-  const dryRun = options.forcePublish ? false : (options.forceDryRun ?? config.dryRun);
+  const dryRun = options.forcePublish ? false : (options.forceDryRun || config.dryRun); // forceDryRun=false means not forced: fall back to DRY_RUN config
 
   logger.info('Starting daily content generation', { runId, dryRun });
 
@@ -220,6 +220,7 @@ export async function runDailyWorkflow(
 
     if (dryRun) {
       logger.info('Publishing to LinkedIn skipped (DRY_RUN)', { reason: 'DRY_RUN=true' });
+      logger.info('Dry run post preview', { hook: generation.post.hook });
       logger.info('Dry run: would post first comment');
       const run: RunRecord = {
         runId,
