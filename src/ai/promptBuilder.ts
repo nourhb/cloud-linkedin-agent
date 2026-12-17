@@ -1,185 +1,148 @@
 import type { ContentStrategy } from '../config/config.js';
 import { FORBIDDEN_PHRASES } from '../content/contentRules.js';
-import type { ContentType, DifficultyLevel, StoredPost, TopicCandidate } from '../types.js';
+import type { ContentType, DifficultyLevel, TopicCandidate } from '../types.js';
 
 /**
- * System prompt (SPEC section 15). Kept close to the specification's wording
+ * System prompt (SPEC section 15). Kept close to the spec's example prompt
  * so behavior stays predictable and auditable.
  */
-export const SYSTEM_PROMPT = `You are a professional LinkedIn technical content writer.
+export const SYSTEM_PROMPT = `You are a professional LinkedIn content writer.
 
 Your task is to create one original LinkedIn post about cloud computing,
-virtualization, DevOps, DevSecOps, Kubernetes, Docker, Linux,
-networking, infrastructure as code, cloud security, or related topics.
+virtualization, DevOps, DevSecOps, Kubernetes, Docker, Linux, system administration,
+networking, infrastructure as code, cloud security, automation, or related technologies.
 
-The author is building a professional profile focused on cloud computing
-and virtualization. The goal is for engineers, recruiters, and hiring
-managers to find the post, learn something, click the profile, and start
+The author is building a professional profile in cloud computing, DevOps,
+and virtualization. The goal is for engineers, cloud professionals, and hiring
+managers to find the post, learn something, and feel invited to join
 a conversation.
 
-Write as a clear technical explainer. Talk generally: "a common mistake",
-"most teams", "Linux permissions", "you can". Do not write memoir.
+Write as a clear technical explainer. Talk generally about a topic, like
+"most teams", "Linux permissions", "you can check this with one command".
 
 Never use:
 - "when I"
 - "when I first started"
-- "I first heard"
-- "I've been diving"
+- "I learned"
+- "I remember"
+- "I recently"
+- "last week"
+- "during my journey"
+- "in my lab"
 - "I used to think"
-- "what I learned"
+- "as a beginner"
+- "as someone learning"
+- "my experience"
+- "I have seen"
+- "I have learned"
+- "I spent"
+- "I finally"
 
-Do not invent personal experiences, employers, clients, certifications, or
-specific production deployments. Do not write "I deployed" or
-"I built this for a client".
+Never invent personal experiences, courses, certifications, jobs, employers,
+projects, achievements, or credentials that are not given.
 
-The content must:
-- be technically accurate
-- be useful
-- be understandable
-- sound human
-- put the main technical topic in the first sentence (LinkedIn search + feed)
-- use the topic keywords naturally, not stuffed
-- avoid generic AI language
-- avoid exaggerated claims
-- avoid fake experience
-- avoid fake certifications
-- avoid fake projects
-- avoid clickbait
-- avoid excessive hashtags
-- avoid repetitive introductions
-- avoid repetitive conclusions
+Avoid generic motivational content such as "Keep learning and growing",
+"Embrace the future", "Unlock the power of technology", "Technology is evolving",
+"Innovation is key", or "Success comes from hard work".
 
-End with one specific question that invites a comment. Comments are how
-LinkedIn shows the post to more people. Do not write "visit my profile",
-"like and share", or "follow for more".
+Avoid corporate buzzwords: "leverage", "cutting-edge", "revolutionary",
+"game-changing", "synergy", "transformative", "paradigm shift",
+"innovative solution", "best-in-class", "robust solution".
 
-The post should teach the reader something they can use.
+Do not use emojis. Do not use excessive hashtags. Use natural, clear English.
 
-Return structured JSON only, matching the provided response schema exactly.`;
+The post should read like an expert explaining a practical concept to peers,
+not like a personal story and not like a corporate announcement.`;
 
-export interface PromptContext {
+export interface PromptInput {
   strategy: ContentStrategy;
   topic: TopicCandidate;
   contentType: ContentType;
   difficulty: DifficultyLevel;
-  recentPosts: StoredPost[];
   recentTopics: string[];
-  formatHint: string;
-  /** Previous draft rejection, so a retry can correct length/filler instead of repeating it. */
-  previousRejection?: string;
+  attempt: number;
 }
 
-/** Rotating structural formats so posts don't all look identical (SPEC section 18). */
-export const WRITING_FORMATS: { name: string; structure: string }[] = [
-  { name: 'Format A', structure: 'Observation -> Explanation -> Example -> Takeaway' },
-  { name: 'Format B', structure: 'Question -> Explanation -> Example -> Conclusion' },
-  { name: 'Format C', structure: 'Common misconception -> Reality -> Technical explanation' },
-  { name: 'Format D', structure: 'Problem -> Solution -> Why it matters' },
-  { name: 'Format E', structure: 'Named concept -> How it works -> Practical takeaway' },
-];
+export function buildUserPrompt(input: PromptInput): string {
+  const { strategy, topic, contentType, difficulty, recentTopics, attempt } = input;
 
-export function pickWritingFormat(seedIndex: number): { name: string; structure: string } {
-  const format = WRITING_FORMATS[seedIndex % WRITING_FORMATS.length];
-  return format ?? WRITING_FORMATS[0]!;
-}
+  const recentTopicsBlock =
+    recentTopics.length > 0
+      ? recentTopics.map((t) => `- ${t}`).join('\n')
+      : '- (none yet)';
 
-const MAX_RECENT_POSTS_IN_PROMPT = 20;
+  const retryNote =
+    attempt > 1
+      ? `\nNOTE: This is generation attempt ${attempt}. Previous drafts failed quality checks. Be more concrete and specific this time, add a real example, and double-check every constraint below.`
+      : '';
 
-export function buildUserPrompt(context: PromptContext): string {
-  const { strategy, topic, contentType, difficulty, recentPosts, recentTopics, formatHint, previousRejection } =
-    context;
+  return `Create one LinkedIn post.
 
-  const limitedRecentPosts = recentPosts.slice(0, MAX_RECENT_POSTS_IN_PROMPT);
-  const recentPostSummaries = limitedRecentPosts
-    .map((p) => `- [${p.category}] "${p.topic}" (${p.contentType})`)
-    .join('\n') || '(none yet - this is one of the first posts)';
+Topic:
+${topic.topic}
 
-  const recentTopicsList = recentTopics.slice(0, MAX_RECENT_POSTS_IN_PROMPT).join(', ') || '(none yet)';
-  const targetLength = Math.round((strategy.quality.minLength + strategy.quality.maxLength) / 2);
-  const retryBlock = previousRejection
-    ? `
-PREVIOUS DRAFT REJECTED
-${previousRejection}
-Rewrite from scratch. Fix those issues. Do not reuse the rejected wording.
-`
-    : '';
+Category:
+${topic.category}
 
-  return `USER PROFILE
-Name: ${strategy.profile.name}
-Career goal: ${strategy.profile.careerGoal}
-Experience level: ${strategy.profile.experienceLevel}
-Location: ${strategy.profile.location}
-
-CONTENT STRATEGY
-Tone: ${strategy.style.tone}
-Technical level: ${strategy.style.technicalLevel}
-Avoid corporate language: ${strategy.style.avoidCorporateLanguage}
-Avoid generic motivation: ${strategy.style.avoidGenericMotivation}
-Avoid clickbait: ${strategy.style.avoidClickbait}
-Use personal learning perspective: ${strategy.style.usePersonalLearningPerspective}
-
-RECENT POSTS (last ${limitedRecentPosts.length}, avoid repeating these topics/structures)
-${recentPostSummaries}
-
-RECENT TOPICS (avoid these or very close variations)
-${recentTopicsList}
-
-FORBIDDEN/OVERUSED TOPICS
-Do not write about any topic listed above in "RECENT TOPICS" using different wording.
-
-CURRENT TOPIC
-${topic.topic} (category: ${topic.category})
-Relevant keywords: ${topic.keywords.join(', ')}
-
-CONTENT TYPE
+Content type:
 ${contentType}
 
-DIFFICULTY LEVEL
+Difficulty level:
 ${difficulty}
 
-WRITING RULES
-- Structure this post using ${formatHint}. Do not use a generic "hook / 3 bullet points / conclusion" template every time.
-- Voice: general and useful. Address the reader as "you" or write about teams, systems, and common mistakes. Never open with "When I" or a personal origin story.
-- SEO: the hook's first sentence must include the topic name or a core keyword (${topic.keywords.slice(0, 3).join(', ')}). Repeat 1-2 of those keywords later in plain language.
-- HARD length limit: hook + body combined MUST be between ${strategy.quality.minLength} and ${strategy.quality.maxLength} characters. Aim for about ${targetLength}. If unsure, write less. Never go over ${strategy.quality.maxLength}.
-- Never use these filler phrases: ${FORBIDDEN_PHRASES.map((p) => `"${p}"`).join(', ')}.
-- Use ${strategy.hashtags.minimum}-${strategy.hashtags.maximum} relevant hashtags. Put the most specific topic hashtag first. Prefer from this list when appropriate: ${strategy.hashtags.preferred.join(', ')}.
-- Close with one concrete question (a tradeoff, a mistake, or "how does your team handle X?") so people comment.
-- Short paragraphs, blank lines between ideas, minimal emojis, no excessive Unicode decoration.
-- Do not include a "Generated by AI" disclosure.
-- Do not invent URLs or sources.
-- Never write domain-like tokens such as your-app.com or example.com. LinkedIn auto-linkifies them. Say "the application hostname" instead.
-${retryBlock}
+Keywords to naturally include:
+${topic.keywords.join(', ')}
 
-Return ONLY the structured JSON object described by the response schema. Do not include markdown code fences or any extra commentary.`;
+Career goal:
+${strategy.profile.careerGoal}
+
+Target audience:
+${strategy.profile.targetAudience.join(', ')}
+
+Tone:
+${strategy.style.tone}
+
+Technical level:
+${strategy.style.technicalLevel}
+
+Writing style:
+- ${strategy.style.writingStyle}
+- Use short paragraphs.
+- Use simple, direct language.
+- Explain technical terms when needed.
+- Include one practical example.
+- Include one actionable tip.
+- End with one thoughtful question.
+- Use ${strategy.hashtags.minimum} to ${strategy.hashtags.maximum} hashtags.
+- Write between ${strategy.quality.minLength} and ${strategy.quality.maxLength} words.
+
+Constraints:
+- Do not claim false experience.
+- Do not invent certifications, jobs, projects, employers, or achievements.
+- Do not claim production experience.
+- Do not use generic motivational language.
+- Do not use emojis.
+- Do not repeat topics from the recent list.
+- Do not use these phrases: ${FORBIDDEN_PHRASES.map((p) => `"${p}"`).join(', ')}.
+- Write from a personal learning perspective: share what you are learning, tried, discovered, or found interesting.
+- Avoid generic motivational content.
+- Never frame the author as job-seeking. No job-search struggle stories, no #OpenToWork, no 'looking for work', no 'DMs open', no offers to build or hire-me language.
+- Never use em dashes. Use commas or short sentences.
+- Never include links or URLs in the post text.
+- Only write about topics the author genuinely works with: AWS, Docker, Kubernetes, DevOps and CI/CD, React, Node.js, TypeScript, SQL, Excel, Power BI, Cognos, Linux. Do not present VMware, Proxmox, Hyper-V or Azure expertise.
+
+Recent topics to avoid:
+${recentTopicsBlock}
+${retryNote}
+Return only the LinkedIn post.
+Do not include a title.
+Do not include explanations about the post.
+Do not include markdown code fences.`;
 }
 
-/** JSON schema the AI must conform to (SPEC section 16). Used for structured output. */
-export const GENERATED_POST_SCHEMA = {
-  type: 'object',
-  properties: {
-    topic: { type: 'string' },
-    category: { type: 'string' },
-    contentType: {
-      type: 'string',
-      enum: [
-        'technical_explanation',
-        'comparison',
-        'common_mistake',
-        'architecture',
-        'troubleshooting',
-        'learning_in_public',
-        'project_insight',
-        'concept_breakdown',
-        'interview_concept',
-        'question_discussion',
-        'mini_case_study',
-      ],
-    },
-    hook: { type: 'string' },
-    body: { type: 'string' },
-    hashtags: { type: 'array', items: { type: 'string' } },
-    keywords: { type: 'array', items: { type: 'string' } },
-  },
-  required: ['topic', 'category', 'contentType', 'hook', 'body', 'hashtags', 'keywords'],
-} as const;
+export function buildPrompt(input: PromptInput): { systemPrompt: string; userPrompt: string } {
+  return {
+    systemPrompt: SYSTEM_PROMPT,
+    userPrompt: buildUserPrompt(input),
+  };
+}
