@@ -3,9 +3,16 @@
   "audience": "Cloud engineers, DevOps engineers, full-stack developers, data analysts, and IT professionals.",
   "profile": {
     "name": "Nour",
-    "careerGoal": "Cloud Computing and Virtualization Engineer",
+    "careerGoal": "Cloud Computing and Virtualization",
     "experienceLevel": "beginner-to-intermediate",
-    "location": "Canada"
+    "location": "Canada",
+    "targetAudience": [
+      "Cloud engineers",
+      "DevOps engineers",
+      "full-stack developers",
+      "data analysts",
+      "IT professionals"
+    ]
   },
   "content": {
     "language": "English",
@@ -26,50 +33,33 @@
       "Automation"
     ],
     "secondaryTopics": [
-      "Virtualization",
-      "VMware",
-      "Proxmox",
-      "Hyper-V",
-      "Containers",
-      "Cloud Migration",
-      "Cloud Cost Optimization",
-      "High Availability",
-      "Backup and Recovery",
-      "Monitoring and Observability",
-      "Server Administration",
-      "IT Infrastructure",
-      "Homelabs",
-      "Scripting and Automation",
-      "System Design",
+      "Cloud career learning",
+      "Technical concepts",
+      "Architecture",
       "Troubleshooting",
-      "Open Source"
+      "Hands-on labs",
+      "Best practices",
+      "Common mistakes",
+      "Interview concepts"
     ],
     "contentTypeWeights": {
-      "concept-explanation": 20,
-      "practical-tip": 20,
-      "comparison": 15,
-      "common-mistake": 15,
-      "career-lesson": 10,
+      "technical_explanation": 20,
+      "project_insight": 6,
+      "architecture": 14,
       "troubleshooting": 10,
-      "tool-spotlight": 5,
-      "personal-reflection": 5
+      "comparison": 10,
+      "common_mistake": 12,
+      "learning_in_public": 3,
+      "question_discussion": 15
     }
   },
   "style": {
-    "tone": [
-      "friendly",
-      "professional",
-      "enthusiastic",
-      "curious",
-      "accessible",
-      "educational",
-      "humble",
-      "community-oriented"
-    ],
-    "minimumWords": 100,
-    "maximumWords": 300,
-    "minimumHashtags": 3,
-    "maximumHashtags": 5,
+    "tone": "professional and human",
+    "technicalLevel": "beginner-to-intermediate",
+    "avoidCorporateLanguage": true,
+    "avoidGenericMotivation": true,
+    "avoidClickbait": true,
+    "usePersonalLearningPerspective": false,
     "writingRules": [
       "Never frame the author as job-seeking: no job-search struggle stories, no requests for work, no offers to build for hire.",
       "Never use em dashes; use commas or short sentences instead.",
@@ -86,6 +76,8 @@
     "hire me"
   ],
   "hashtags": {
+    "minimum": 3,
+    "maximum": 5,
     "preferred": [
       "#CloudComputing",
       "#Virtualization",
@@ -93,29 +85,21 @@
       "#Kubernetes",
       "#Docker",
       "#Linux",
-      "#AWS",
-      "#Azure",
-      "#Terraform",
-      "#Infrastructure",
-      "#CloudEngineering",
-      "#ITCareer",
-      "#TechCommunity",
-      "#Homelab",
-      "#OpenSource",
-      "#SysAdmin",
-      "#Networking",
-      "#CloudNative"
-    ],
-    "maximumPerPost": 5
+      "#CloudEngineer",
+      "#InfrastructureAsCode",
+      "#DevSecOps"
+    ]
   },
   "quality": {
-    "minimumScore": 75,
-    "maxGenerationAttempts": 3,
-    "minimumSimilarityDistance": 0.35
+    "minLength": 600,
+    "maxLength": 1500,
+    "similarityThreshold": 0.7,
+    "openingSimilarityThreshold": 0.6,
+    "recentTopicWindow": 20,
+    "topicCooldownDays": 30
   },
   "difficultyProgression": {
-    "beginnerWeight": 70,
-    "intermediateWeight": 25,
-    "advancedWeight": 5
+    "postsPerLevel": 20,
+    "levels": ["beginner", "intermediate", "advanced"]
   }
 }
