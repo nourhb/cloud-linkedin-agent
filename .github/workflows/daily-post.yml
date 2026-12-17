@@ -14,7 +14,7 @@ name: Daily LinkedIn Post
 on:
   schedule:
     # One post every 3 days at 09:00 America/Toronto.
-        - cron: '0 9 * * *'
+    - cron: '0 9 * * *'
       timezone: 'America/Toronto'
   workflow_dispatch:
     inputs:
