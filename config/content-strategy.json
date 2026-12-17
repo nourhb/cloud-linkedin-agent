@@ -16,7 +16,7 @@
   },
   "content": {
     "language": "English",
-    "postsPerDay": 2,
+    "postsPerDay": 1,
     "mainTopics": [
       "AWS Cloud Computing",
       "Docker and Kubernetes",
