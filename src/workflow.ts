@@ -14,6 +14,9 @@ import { retry } from './utils/retry.js';
 import { logger } from './utils/logger.js';
 import { ClassifiedError, type FailureCategory, type GeneratedPost, type RunRecord, type StoredPost } from './types.js';
 
+/** Links are shared in a first comment, never inside the post body. */
+const FIRST_COMMENT_TEXT = 'Portfolio: https://nour-hb.vercel.app/ | GitHub: https://github.com/nourhb';
+
 export interface WorkflowOptions {
   /** Force dry-run regardless of DRY_RUN env (used by `npm run generate:dry`). */
   forceDryRun?: boolean;
@@ -31,9 +34,6 @@ function createAiClient(config: AppConfig): AiClient {
     logger.info('Using mock Gemini client (MOCK_GEMINI=true)');
     return new MockGeminiClient();
   }
-  if (!config.gemini.apiKey) {
-    throw new Error('GEMINI_API_KEY is missing and MOCK_GEMINI is not enabled.');
-  }
   return new GeminiClient(
     config.gemini.apiKey,
     config.gemini.model,
@@ -42,29 +42,21 @@ function createAiClient(config: AppConfig): AiClient {
   );
 }
 
-/**
- * Selects the LinkedIn publisher implementation. The real client is created
- * lazily via dynamic import so environments without LinkedIn credentials
- * configured (e.g. dry-run-only local dev) never need that module to
- * resolve successfully.
- */
-async function createPublisher(config: AppConfig): Promise<LinkedInPublisher> {
-  if (config.linkedin.mockEnabled) {
-    logger.info('Using mock LinkedIn client (MOCK_LINKEDIN=true)');
+async function createPublisher(config: AppConfig, dryRun: boolean): Promise<LinkedInPublisher> {
+  if (config.linkedin.mockEnabled || dryRun) {
+    logger.info('Using mock LinkedIn publisher (dry run or MOCK_LINKEDIN=true)');
     return new MockLinkedinClient();
   }
   const { LinkedinPublisher } = await import('./linkedin/linkedinPublisher.js');
-  return new LinkedinPublisher(config);
+  return new LinkedinPublisher(config.linkedin);
 }
 
 function isRetryableError(error: unknown): boolean {
-  if (error instanceof ClassifiedError) return error.retryable;
-  return true;
+  return error instanceof ClassifiedError && error.retryable;
 }
 
 function errorCategoryOf(error: unknown): FailureCategory {
-  if (error instanceof ClassifiedError) return error.category;
-  return 'UNKNOWN_ERROR';
+  return error instanceof ClassifiedError ? error.category : 'UNKNOWN_ERROR';
 }
 
 function generateRunId(startedAt: Date): string {
@@ -75,14 +67,15 @@ function generateRunId(startedAt: Date): string {
   return `run_${stamp}_${suffix}`;
 }
 
-function generatePostId(startedAt: Date): string {
-  const stamp = startedAt.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+function generatePostId(createdAt: Date): string {
+  const stamp = createdAt.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
   const suffix = Math.floor(Math.random() * 1000)
     .toString()
     .padStart(3, '0');
   return `post_${stamp}_${suffix}`;
 }
 
+/** YYYY-MM-DD in the given IANA timezone. */
 export function localDayKey(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -102,267 +95,181 @@ export function countPublishedOnLocalDay(posts: StoredPost[], timeZone: string, 
   ).length;
 }
 
-/**
- * Runs the full daily pipeline described in SPEC section 56/78:
- * load config+history -> select topic -> generate -> validate -> dedupe ->
- * publish -> save history.
- */
 export async function runDailyWorkflow(
   config: AppConfig,
   options: WorkflowOptions = {},
 ): Promise<WorkflowResult> {
   const startedAt = new Date();
-  const runId = generateRunId(startedAt);
+  const run: RunRecord = {
+    id: generateRunId(startedAt),
+    startedAt: startedAt.toISOString(),
+    status: 'failed',
+  };
 
-  const postRepo = new PostRepository(config.paths.postsFile);
-  const topicRepo = new TopicRepository(config.paths.topicsFile);
-  const runRepo = new RunRepository(config.paths.runsFile);
-
-  const dryRun = options.forcePublish ? false : (options.forceDryRun ?? config.dryRun);
-
-  logger.info('Starting daily content generation', { runId, dryRun });
-
-  if (!dryRun) {
-    const publishedToday = countPublishedOnLocalDay(
-      postRepo.getAll(),
-      config.schedule.timezone,
-      startedAt,
-    );
-    if (publishedToday >= config.maxPostsPerDay) {
-      logger.info('Daily post limit already reached, skipping', {
-        publishedToday,
-        maxPostsPerDay: config.maxPostsPerDay,
-      });
-      const run: RunRecord = {
-        runId,
-        startedAt: startedAt.toISOString(),
-        completedAt: new Date().toISOString(),
-        status: 'skipped',
-        generationAttempts: 0,
-        publicationAttempts: 0,
-        dryRun: false,
-      };
-      runRepo.add(run);
-      return { run };
-    }
-  }
-
-  const recentPosts = postRepo.getRecent(config.strategy.quality.recentTopicsWindow);
-  const topicHistory = topicRepo.getAll();
-  const existingHashes = new Set(postRepo.getAll().map((p) => p.contentHash));
-
-  let generationAttempts = 0;
-  let publicationAttempts = 0;
+  const posts = new PostRepository(config.dataDir);
+  const topics = new TopicRepository(config.dataDir);
+  const runs = new RunRepository(config.dataDir);
+  await Promise.all([posts.ensureLoaded(), topics.ensureLoaded(), runs.ensureLoaded()]);
 
   try {
-    const aiClient = createAiClient(config);
-    const excludedTopics: string[] = [];
-    const maxTopicTries = 3;
-    let selection: ReturnType<typeof selectTopic> | undefined;
-    let generation: Awaited<ReturnType<typeof generatePost>> | undefined;
+    const dryRun = options.forcePublish ? false : options.forceDryRun || config.dryRun;
+    run.dryRun = dryRun;
+    logger.info('Starting daily workflow', { runId: run.id, dryRun });
 
-    for (let topicTry = 1; topicTry <= maxTopicTries; topicTry++) {
-      selection = selectTopic({
-        strategy: config.strategy,
-        recentPosts,
-        topicHistory,
-        excludeTopics: excludedTopics,
-      });
-      logger.info('Selected category', { category: selection.topic.category, topicTry });
-      logger.info('Selected topic', { topic: selection.topic.topic, reason: selection.reason, topicTry });
+    const existingPosts = posts.all();
 
-      try {
-        generation = await generatePost({
-          strategy: config.strategy,
-          topic: selection.topic,
-          contentType: selection.contentType,
-          difficulty: selection.difficulty,
-          recentPosts,
-          recentTopics: recentPosts.map((p) => p.topic),
-          existingHashes,
-          aiClient,
-          maxAttempts: config.maxAiRequestsPerRun,
+    if (!dryRun) {
+      const publishedToday = countPublishedOnLocalDay(existingPosts, config.timezone, startedAt);
+      if (publishedToday >= config.postsPerDay) {
+        logger.info('Daily post limit already reached, skipping run', {
+          publishedToday,
+          postsPerDay: config.postsPerDay,
+          timezone: config.timezone,
         });
-        generationAttempts += generation.attempts;
-        break;
-      } catch (error) {
-        generationAttempts += config.maxAiRequestsPerRun;
-        const canSwitchTopic =
-          error instanceof ClassifiedError &&
-          error.category === 'VALIDATION_ERROR' &&
-          topicTry < maxTopicTries;
-        if (canSwitchTopic) {
-          logger.warn('Topic failed quality checks, switching topic', {
-            failedTopic: selection.topic.topic,
-            topicTry,
-            error: error.message,
-          });
-          excludedTopics.push(selection.topic.topic);
-          continue;
-        }
-        throw error;
+        run.status = 'skipped_daily_limit';
+        run.completedAt = new Date().toISOString();
+        runs.append(run);
+        await runs.save();
+        return { run };
       }
     }
 
-    if (!generation || !selection) {
-      throw new ClassifiedError(
-        'VALIDATION_ERROR',
-        'Failed to generate a valid post after trying multiple topics. Post will NOT be published.',
-      );
-    }
-
-    logger.info('Content generated', { attempts: generationAttempts, topic: selection.topic.topic });
-
-    const fullText = `${generation.post.hook}\n\n${generation.post.body}`;
-
-    if (dryRun) {
-      logger.info('Publishing to LinkedIn skipped (DRY_RUN)', { reason: 'DRY_RUN=true' });
-      const run: RunRecord = {
-        runId,
-        startedAt: startedAt.toISOString(),
-        completedAt: new Date().toISOString(),
-        status: 'dry_run',
-        topic: selection.topic.topic,
-        category: selection.topic.category,
-        contentType: selection.contentType,
-        generationAttempts,
-        publicationAttempts: 0,
-        dryRun: true,
-      };
-      runRepo.add(run);
-      logger.info('Workflow completed (dry run - history not persisted for posts/topics)', { runId });
-      return { run, generatedPost: generation.post };
-    }
-
-    const publisher = await createPublisher(config);
-
-    logger.info('Generating post image');
-    const imageAsset = await retry(
-      () => aiClient.generateImage(buildImagePrompt(generation.post), generation.post),
-      {
-        attempts: 2,
-        delaysMs: [5_000],
-        isRetryable: isRetryableError,
-      },
-    );
-    const publishableImage = {
-      ...imageAsset,
-      altText: buildImageAltText(generation.post),
-    };
-
-    logger.info('Publishing to LinkedIn');
-    let publishResult;
-    try {
-      publishResult = await retry(
-        () => {
-          publicationAttempts++;
-          return publisher.publishPost(generation.post, publishableImage);
-        },
-        {
-          attempts: 3,
-          delaysMs: [5_000, 15_000],
-          isRetryable: isRetryableError,
-        },
-      );
-    } catch (error) {
-      const category = errorCategoryOf(error);
-      const message = error instanceof Error ? error.message : String(error);
-      logger.error('LinkedIn publication failed', { error: message, category });
-
-      const failedPost: StoredPost = {
-        id: generatePostId(startedAt),
-        topic: selection.topic.topic,
-        category: selection.topic.category,
-        contentType: selection.contentType,
-        difficulty: selection.difficulty,
-        content: fullText,
-        hook: generation.post.hook,
-        hashtags: generation.post.hashtags,
-        keywords: generation.post.keywords,
-        generatedAt: startedAt.toISOString(),
-        status: 'failed',
-        contentHash: generation.contentHash,
-      };
-      postRepo.add(failedPost);
-
-      const run: RunRecord = {
-        runId,
-        startedAt: startedAt.toISOString(),
-        completedAt: new Date().toISOString(),
-        status: 'failed',
-        topic: selection.topic.topic,
-        category: selection.topic.category,
-        contentType: selection.contentType,
-        generationAttempts,
-        publicationAttempts,
-        error: message,
-        errorCategory: category,
-        dryRun: false,
-      };
-      runRepo.add(run);
-      return { run, generatedPost: generation.post };
-    }
-
-    logger.info('LinkedIn publication successful', { postId: publishResult.linkedinPostId });
-
-    const publishedPost: StoredPost = {
-      id: generatePostId(startedAt),
+    const recentTopics = topics.all();
+    const selection = selectTopic(config.strategy, recentTopics);
+    run.topic = selection.topic.topic;
+    run.category = selection.topic.category;
+    run.contentType = selection.contentType;
+    run.difficulty = selection.difficulty;
+    logger.info('Selected topic', {
       topic: selection.topic.topic,
       category: selection.topic.category,
       contentType: selection.contentType,
       difficulty: selection.difficulty,
-      content: fullText,
-      hook: generation.post.hook,
-      hashtags: generation.post.hashtags,
-      keywords: generation.post.keywords,
-      generatedAt: startedAt.toISOString(),
-      publishedAt: publishResult.publishedAt,
+    });
+
+    const aiClient = createAiClient(config);
+    const generation = await generatePost(aiClient, {
+      strategy: config.strategy,
+      topic: selection.topic,
+      contentType: selection.contentType,
+      difficulty: selection.difficulty,
+      recentPosts: existingPosts,
+    });
+    run.attempts = generation.attempts;
+    run.qualityScore = generation.quality.score;
+    logger.info('Generated post', {
+      attempts: generation.attempts,
+      qualityScore: generation.quality.score,
+      words: generation.quality.wordCount,
+      hashtags: generation.post.hashtags.length,
+    });
+
+    if (!generation.accepted) {
+      run.status = 'rejected';
+      run.failureCategory = 'AI_INVALID_RESPONSE';
+      run.errorMessage = `Post rejected after ${generation.attempts} attempts: ${generation.quality.issues.join(' ')}`;
+      run.completedAt = new Date().toISOString();
+      runs.append(run);
+      await runs.save();
+      return { run, generatedPost: generation.post };
+    }
+
+    const post = generation.post;
+    const fullText = `${post.hook}\n\n${post.body}`;
+
+    if (dryRun) {
+      logger.info('Dry run complete, nothing was published');
+      logger.info('Dry run: would post first comment', { text: FIRST_COMMENT_TEXT });
+      run.status = 'dry_run';
+      run.completedAt = new Date().toISOString();
+      runs.append(run);
+      await runs.save();
+      return { run, generatedPost: post };
+    }
+
+    const imagePrompt = buildImagePrompt(post);
+    logger.info('Generating post image');
+    let publishableImage:
+      | { bytes: Buffer; mimeType: 'image/png' | 'image/jpeg' | 'image/gif'; altText: string }
+      | undefined;
+    try {
+      const imageAsset = await retry(
+        async () => {
+          const asset = await aiClient.generateImage(imagePrompt, post);
+          if (!asset) {
+            throw new Error('Image generation returned no image');
+          }
+          return asset;
+        },
+        { attempts: 2, delaysMs: [5_000], isRetryable: isRetryableError },
+      );
+      publishableImage = {
+        bytes: imageAsset.bytes,
+        mimeType: imageAsset.mimeType,
+        altText: buildImageAltText(post),
+      };
+      logger.info('Image generated', { mimeType: imageAsset.mimeType, bytes: imageAsset.bytes.length });
+    } catch (error) {
+      logger.warn('Continuing without image', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+
+    const publisher = await createPublisher(config, dryRun);
+    const publishResult = await retry(() => publisher.publishPost(fullText, publishableImage), {
+      attempts: 3,
+      delaysMs: [5_000, 15_000],
+      isRetryable: isRetryableError,
+    });
+    run.linkedinPostId = publishResult.linkedinPostId;
+    run.linkedinPostUrl = publishResult.linkedinPostUrl;
+    run.status = 'published';
+    run.publishedAt = new Date().toISOString();
+
+    // Post the portfolio/GitHub links as a first comment. A comment failure
+    // must not fail the run: the post itself is already published.
+    if (publishResult.linkedinPostId && publisher.postFirstComment) {
+      try {
+        await publisher.postFirstComment(publishResult.linkedinPostId, FIRST_COMMENT_TEXT);
+        logger.info('First comment posted');
+      } catch (error) {
+        logger.warn('First comment failed; post remains published', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    const storedPost: StoredPost = {
+      id: generatePostId(new Date(run.publishedAt)),
+      text: fullText,
+      hook: post.hook,
+      topic: post.topic,
+      category: post.category,
+      contentType: post.contentType,
+      difficulty: post.difficulty,
+      hashtags: post.hashtags,
+      qualityScore: generation.quality.score,
+      createdAt: startedAt.toISOString(),
+      publishedAt: run.publishedAt,
       status: 'published',
       linkedinPostId: publishResult.linkedinPostId,
-      contentHash: generation.contentHash,
+      linkedinPostUrl: publishResult.linkedinPostUrl,
     };
-    postRepo.add(publishedPost);
-    topicRepo.recordUsage(
-      selection.topic.topic,
-      selection.topic.category,
-      config.strategy.quality.topicCooldownDays,
-      startedAt.toISOString(),
-    );
-    logger.info('Post history updated', { postId: publishedPost.id });
-
-    const run: RunRecord = {
-      runId,
-      startedAt: startedAt.toISOString(),
-      completedAt: new Date().toISOString(),
-      status: 'success',
-      topic: selection.topic.topic,
-      category: selection.topic.category,
-      contentType: selection.contentType,
-      generationAttempts,
-      publicationAttempts,
-      linkedinPostId: publishResult.linkedinPostId,
-      dryRun: false,
-    };
-    runRepo.add(run);
-    logger.info('Workflow completed', { runId, status: 'success' });
-    return { run, generatedPost: generation.post };
+    posts.append(storedPost);
+    topics.append({ topic: post.topic, category: post.category, usedAt: run.publishedAt });
+    run.completedAt = new Date().toISOString();
+    runs.append(run);
+    await Promise.all([posts.save(), topics.save(), runs.save()]);
+    logger.info('Post published', { linkedinPostId: run.linkedinPostId });
+    return { run, generatedPost: post };
   } catch (error) {
-    const category = errorCategoryOf(error);
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error('Workflow failed before publication', { error: message, category });
-
-    const run: RunRecord = {
-      runId,
-      startedAt: startedAt.toISOString(),
-      completedAt: new Date().toISOString(),
-      status: 'failed',
-      generationAttempts,
-      publicationAttempts,
-      error: message,
-      errorCategory: category,
-      dryRun,
-    };
-    runRepo.add(run);
+    run.status = 'failed';
+    run.failureCategory = errorCategoryOf(error);
+    run.errorMessage = error instanceof Error ? error.message : String(error);
+    run.completedAt = new Date().toISOString();
+    logger.error('Workflow failed', { category: run.failureCategory, error: run.errorMessage });
+    runs.append(run);
+    await runs.save();
     return { run };
   }
 }
