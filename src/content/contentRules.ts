@@ -65,25 +65,20 @@ export const ALL_CONTENT_TYPES: ContentType[] = [
   'mini_case_study',
 ];
 
-/**
- * Patterns suggesting fabricated professional experience. The author is
- * learning cloud/DevOps and must not claim client/production work.
- */
+/** Phrases that imply fabricated professional experience (SPEC section 59). */
 export const FABRICATED_EXPERIENCE_PATTERNS: RegExp[] = [
   /\bi (deployed|built|shipped|managed|led|architected)\b.{0,40}\b(clients?|enterprise|production|customers?)\b/i,
-  /\bfor (a|my|our) (client|customer|employer)\b/i,
-  /\bwe (deployed|migrated|shipped|implemented)\b.{0,40}\b(production|enterprise|client)\b/i,
-  /\b(years of experience|seasoned|veteran)\b/i,
-  /\bcertified\b.{0,20}\b(architect|engineer|administrator)\b/i,
+  /\bmy (clients?|company|team) (relies?|depends?) on\b/i,
+  /\bcertified (aws|azure|gcp|kubernetes|ckad|cka)\b/i,
+  /\bwhen i worked at\b/i,
+  /\bduring my \d+ years? of experience\b/i,
 ];
 
-/**
- * First-person memoir openers that make posts sound like diary entries.
- */
+/** Memoir-style openings that underperform vs a general technical explainer. */
 export const FIRST_PERSON_MEMOIR_PATTERNS: RegExp[] = [
   /\bwhen i\b/i,
-  /\bi (learned|remember|discovered|realized|noticed)\b/i,
-  /\bmy (journey|learning journey|experience|homelab|home lab)\b/i,
-  /\b(i am|i'm) (learning|exploring)\b/i,
-  /\b(last week|today i|recently i)\b/i,
+  /\bi first (started|heard|learned|saw|thought)\b/i,
+  /\bi['’]ve been (diving|exploring|learning|looking)\b/i,
+  /\bi admit i\b/i,
+  /\bwhat i learned\b/i,
 ];
