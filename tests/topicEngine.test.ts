@@ -66,9 +66,15 @@ describe('topicEngine.selectTopic', () => {
     const allCandidates = getCatalogByCategories(strategy.content.mainTopics);
     // Put every topic into cooldown, but make one of them the "oldest" usage
     // (still within the cooldown window) so the fallback should prefer it.
-    const oldestTopic = allCandidates[0]!.topic;
-    const topicHistory: TopicRecord[] = allCandidates.map((c, i) => {
-      const daysAgo = i === 0 ? 20 : 1;
+    // With no recent posts the difficulty progression selects 'beginner',
+    // and selectTopic applies that filter after the fallback LRU sort. The
+    // grounded catalogue's first topic (EC2 right-sizing) is 'intermediate'
+    // and would be filtered out, so the oldest topic here is the beginner
+    // S3 lifecycle topic.
+    const oldestTopic = 'S3 lifecycle policies that quietly save money';
+    expect(allCandidates.find((c) => c.topic === oldestTopic)?.difficulty).toBe('beginner');
+    const topicHistory: TopicRecord[] = allCandidates.map((c) => {
+      const daysAgo = c.topic === oldestTopic ? 20 : 1;
       const lastUsed = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
       return { topic: c.topic, category: c.category, lastUsed, cooldownDays: 30, useCount: 1 };
     });
