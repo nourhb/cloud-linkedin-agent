@@ -263,3 +263,42 @@ export async function createPost(params: CreatePostParams): Promise<CreatePostRe
 
   return { postUrn };
 }
+
+/**
+ * Posts a comment on an existing post via the Social Actions API.
+ * Uses the same access token and author URN as the publish step.
+ */
+export async function postComment(params: {
+  accessToken: string;
+  authorUrn: string;
+  postUrn: string;
+  text: string;
+}): Promise<void> {
+  const url = `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(params.postUrn)}/comments`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.accessToken}`,
+        'Content-Type': 'application/json',
+        'X-Restli-Protocol-Version': '2.0.0',
+      },
+      body: JSON.stringify({
+        actor: params.authorUrn,
+        message: { text: params.text },
+      }),
+    });
+  } catch (error) {
+    throw new ClassifiedError('LINKEDIN_NETWORK_ERROR', 'LinkedIn comment request failed to send.', {
+      retryable: true,
+      cause: error,
+    });
+  }
+
+  if (response.status !== 201) {
+    const body = await response.text();
+    throw classifyHttpError(response.status, body);
+  }
+}
