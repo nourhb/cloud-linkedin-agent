@@ -43,8 +43,8 @@
       "Interview concepts"
     ],
     "contentTypeWeights": {
-      "technical_explanation": 20,
-      "project_insight": 6,
+      "technical_explanation": 28,
+      "project_insight": 8,
       "architecture": 14,
       "troubleshooting": 10,
       "comparison": 10,
@@ -95,7 +95,7 @@
     "maxLength": 1500,
     "similarityThreshold": 0.7,
     "openingSimilarityThreshold": 0.6,
-    "recentTopicWindow": 20,
+    "recentTopicsWindow": 20,
     "topicCooldownDays": 30
   },
   "difficultyProgression": {
