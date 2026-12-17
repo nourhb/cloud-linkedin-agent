@@ -54,37 +54,6 @@ Do not use emojis. Do not use excessive hashtags. Use natural, clear English.
 The post should read like an expert explaining a practical concept to peers,
 not like a personal story and not like a corporate announcement.`;
 
-/**
- * JSON schema for structured generation (SPEC section 16).
- * Gemini returns JSON matching this shape so the workflow can validate
- * fields before publishing.
- */
-export const GENERATED_POST_SCHEMA = {
-  type: 'object',
-  properties: {
-    topic: { type: 'string', description: 'The main topic of the post.' },
-    category: { type: 'string', description: 'The topic category.' },
-    contentType: {
-      type: 'string',
-      enum: [
-        'technical_explanation',
-        'project_insight',
-        'architecture',
-        'troubleshooting',
-        'comparison',
-        'common_mistake',
-        'learning_in_public',
-        'question_discussion',
-      ],
-    },
-    hook: { type: 'string', description: 'The first line of the post, a compelling technical hook.' },
-    body: { type: 'string', description: 'The full post body after the hook (no hashtags here).' },
-    hashtags: { type: 'array', items: { type: 'string' }, description: '3 to 5 hashtags.' },
-    keywords: { type: 'array', items: { type: 'string' }, description: 'Technical keywords used in the post.' },
-  },
-  required: ['topic', 'category', 'contentType', 'hook', 'body', 'hashtags', 'keywords'],
-} as const;
-
 export interface PromptContext {
   strategy: ContentStrategy;
   topic: TopicCandidate;
@@ -93,6 +62,7 @@ export interface PromptContext {
   recentPosts: StoredPost[];
   recentTopics: string[];
   formatHint: string;
+  /** Quality/validation failure reason from the previous generation attempt. */
   previousRejection?: string;
 }
 
@@ -100,7 +70,7 @@ export interface PromptContext {
  * Writing formats (SPEC section 13, extended). Each post uses one format;
  * the format rotates so posts do not all share the same structure.
  */
-export const WRITING_FORMATS = [
+export const WRITING_FORMATS: ReadonlyArray<{ name: string; structure: string }> = [
   {
     name: 'Format A',
     structure: 'Hook -> explanation -> practical example -> actionable tip -> closing question',
@@ -121,51 +91,74 @@ export const WRITING_FORMATS = [
     name: 'Format E',
     structure: 'Hook -> mini checklist (3-5 short items) -> explanation -> closing question',
   },
-] as const;
+];
 
-export function pickWritingFormat(seedIndex: number): (typeof WRITING_FORMATS)[number] {
-  const index = Math.abs(seedIndex) % WRITING_FORMATS.length;
-  return WRITING_FORMATS[index];
+export function pickWritingFormat(seedIndex: number): { name: string; structure: string } {
+  return WRITING_FORMATS[seedIndex % WRITING_FORMATS.length] ?? WRITING_FORMATS[0];
 }
 
+const MAX_RECENT_POSTS_IN_PROMPT = 20;
+
 export function buildUserPrompt(context: PromptContext): string {
-  const { strategy, topic, contentType, difficulty, recentTopics, formatHint, previousRejection } =
+  const { strategy, topic, contentType, difficulty, recentPosts, recentTopics, formatHint, previousRejection } =
     context;
+  const recentSummaries =
+    recentPosts.length > 0
+      ? recentPosts
+          .slice(0, MAX_RECENT_POSTS_IN_PROMPT)
+          .map((post) => `- [${post.category}] ${post.topic}: ${post.hook}`)
+          .join('\n')
+      : '- (none yet)';
   const recentTopicsBlock =
     recentTopics.length > 0 ? recentTopics.map((t) => `- ${t}`).join('\n') : '- (none yet)';
 
+  const targetLength = Math.round((strategy.quality.minLength + strategy.quality.maxLength) / 2);
+
   const retryBlock = previousRejection
-    ? `\nIMPORTANT - PREVIOUS DRAFT REJECTED\nThe previous draft was rejected for this reason:\n${previousRejection}\nFix the issue and generate a completely new draft. Do not repeat the previous draft.\n`
+    ? `\nIMPORTANT: A previous draft was rejected for this reason:\n${previousRejection}\nFix this issue and write a completely new draft.\n`
     : '';
 
-  const targetLength = `${strategy.quality.minLength} to ${strategy.quality.maxLength} characters`;
-
   return `Create one LinkedIn post.
-
-TOPIC: ${topic.topic}
-CATEGORY: ${topic.category}
-CONTENT TYPE: ${contentType}
-DIFFICULTY: ${difficulty}
-KEYWORDS TO NATURALLY INCLUDE: ${topic.keywords.join(', ')}
-WRITING FORMAT: ${formatHint}
 
 USER PROFILE
 - Career goal: ${strategy.profile.careerGoal}
 - Experience level: ${strategy.profile.experienceLevel}
 - Location: ${strategy.profile.location}
 
+CONTENT STRATEGY
+- Language: ${strategy.content.language}
+- Main topics: ${strategy.content.mainTopics.join(', ')}
+- Secondary topics: ${strategy.content.secondaryTopics.join(', ')}
+
+RECENT POSTS (avoid repeating these ideas):
+${recentSummaries}
+
+RECENT TOPICS TO AVOID:
+${recentTopicsBlock}
+
+FORBIDDEN PHRASES (never use these):
+${FORBIDDEN_PHRASES.map((phrase) => `- ${phrase}`).join('\n')}
+
+CURRENT TOPIC
+- Topic: ${topic.topic}
+- Category: ${topic.category}
+- Keywords to naturally include: ${topic.keywords.join(', ')}
+
+CONTENT TYPE: ${contentType}
+DIFFICULTY: ${difficulty}
+WRITING FORMAT: ${formatHint}
+
 WRITING RULES
-- Write between ${targetLength} in total length for hook + body (this is a HARD limit).
+- Write about ${targetLength} characters total (hook + body combined). Hard maximum ${strategy.quality.maxLength} characters.
 - Tone: ${strategy.style.tone}
 - Technical level: ${strategy.style.technicalLevel}
-- Write as an expert explaining a concept, not as a personal story. Never use first person ("I", "my", "when I", "I learned", "I recently", "in my lab", "as a beginner").
+- Avoid corporate language: ${strategy.style.avoidCorporateLanguage}
+- Avoid generic motivation: ${strategy.style.avoidGenericMotivation}
+- Avoid clickbait: ${strategy.style.avoidClickbait}
 - Use short paragraphs separated by blank lines.
-- Include one practical example.
-- Include one actionable tip.
+- Include one practical example and one actionable tip.
 - End with one thoughtful question that invites discussion.
 - Include ${strategy.hashtags.minimum} to ${strategy.hashtags.maximum} hashtags. Prefer these when relevant: ${strategy.hashtags.preferred.join(', ')}.
-- SEO-friendly: naturally include the keywords listed above in the hook and body.
-- Do not claim certifications, jobs, projects, or production experience.
 - Do not use these phrases: ${FORBIDDEN_PHRASES.map((p) => `"${p}"`).join(', ')}.
 - Do not invent URLs or sources.
 - Never frame the author as job-seeking. No job-search struggle stories, no #OpenToWork, no 'looking for work', no 'DMs open', no offers to build or hire-me language.
@@ -173,11 +166,42 @@ WRITING RULES
 - Never include links or URLs in the post text.
 - Only write about topics the author genuinely works with: AWS, Docker, Kubernetes, DevOps and CI/CD, React, Node.js, TypeScript, SQL, Excel, Power BI, Cognos, Linux. Do not present VMware, Proxmox, Hyper-V or Azure expertise.
 - Do not write domain-like tokens such as "example.com" or "www.example.com" - LinkedIn turns them into clickable links.
-
-RECENT TOPICS TO AVOID REPEATING:
-${recentTopicsBlock}
 ${retryBlock}
 Return JSON with exactly these fields: topic, category, contentType, hook, body, hashtags, keywords.
 The "body" field must contain the post text after the hook (no hashtags inside body; put hashtags in the "hashtags" array).
 Do not wrap the JSON in markdown code fences.`;
 }
+
+/**
+ * JSON schema for structured generation (SPEC section 16).
+ * Gemini returns JSON matching this shape so the workflow can validate
+ * fields before publishing.
+ */
+export const GENERATED_POST_SCHEMA = {
+  type: 'object',
+  properties: {
+    topic: { type: 'string' },
+    category: { type: 'string' },
+    contentType: {
+      type: 'string',
+      enum: [
+        'technical_explanation',
+        'project_insight',
+        'architecture',
+        'troubleshooting',
+        'comparison',
+        'common_mistake',
+        'learning_in_public',
+        'question_discussion',
+        'concept_breakdown',
+        'interview_concept',
+        'mini_case_study',
+      ],
+    },
+    hook: { type: 'string' },
+    body: { type: 'string' },
+    hashtags: { type: 'array', items: { type: 'string' } },
+    keywords: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['topic', 'category', 'contentType', 'hook', 'body', 'hashtags', 'keywords'],
+} as const;
