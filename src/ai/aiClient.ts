@@ -6,8 +6,7 @@ export interface GeneratedImageAsset {
 /** Common interface implemented by both the real Gemini client and the mock client. */
 export interface AiClient {
   /**
-   * Generates a post as a JSON string conforming to GENERATED_POST_SCHEMA.
-   * Throws a ClassifiedError on failure. The returned string is the raw
+   * Sends the system + user prompt to the model and returns the raw JSON
    * text response (not yet parsed/validated - that happens in postGenerator).
    */
   generateJson(systemPrompt: string, userPrompt: string): Promise<string>;
