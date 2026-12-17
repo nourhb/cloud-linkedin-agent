@@ -41,49 +41,49 @@ export const FORBIDDEN_PHRASES: string[] = [
 ];
 
 /** Generic hashtags to avoid unless truly relevant (SPEC section 61). */
-export const GENERIC_HASHTAGS: string[] = [
-  '#tech',
+export const GENERIC_HASHTAG_BLACKLIST: string[] = [
   '#technology',
-  '#innovation',
   '#success',
+  '#business',
   '#motivation',
-  '#leadership',
-  '#growth',
-  '#digitaltransformation',
   '#future',
-  '#ai',
+  '#innovation',
+  '#hustle',
+];
+
+export const ALL_CONTENT_TYPES: ContentType[] = [
+  'technical_explanation',
+  'comparison',
+  'common_mistake',
+  'architecture',
+  'troubleshooting',
+  'learning_in_public',
+  'project_insight',
+  'concept_breakdown',
+  'interview_concept',
+  'question_discussion',
+  'mini_case_study',
 ];
 
 /**
- * Maps a content type to its preferred writing-format skeleton index (SPEC
- * section 18). Format names live in promptBuilder (Format A-E) so the
- * pairing can be tuned there without touching the pipeline.
+ * Patterns suggesting fabricated professional experience. The author is
+ * learning cloud/DevOps and must not claim client/production work.
  */
-export function formatHintForContentType(contentType: ContentType): string {
-  switch (contentType) {
-    case 'technical_explanation':
-      return 'Format A';
-    case 'comparison':
-      return 'Format C';
-    case 'common_mistake':
-      return 'Format B';
-    case 'architecture':
-      return 'Format A';
-    case 'troubleshooting':
-      return 'Format D';
-    case 'learning_in_public':
-      return 'Format E';
-    case 'project_insight':
-      return 'Format A';
-    case 'concept_breakdown':
-      return 'Format A';
-    case 'interview_concept':
-      return 'Format B';
-    case 'question_discussion':
-      return 'Format C';
-    case 'mini_case_study':
-      return 'Format D';
-    default:
-      return 'Format A';
-  }
-}
+export const FABRICATED_EXPERIENCE_PATTERNS: RegExp[] = [
+  /\bi (deployed|built|shipped|managed|led|architected)\b.{0,40}\b(clients?|enterprise|production|customers?)\b/i,
+  /\bfor (a|my|our) (client|customer|employer)\b/i,
+  /\bwe (deployed|migrated|shipped|implemented)\b.{0,40}\b(production|enterprise|client)\b/i,
+  /\b(years of experience|seasoned|veteran)\b/i,
+  /\bcertified\b.{0,20}\b(architect|engineer|administrator)\b/i,
+];
+
+/**
+ * First-person memoir openers that make posts sound like diary entries.
+ */
+export const FIRST_PERSON_MEMOIR_PATTERNS: RegExp[] = [
+  /\bwhen i\b/i,
+  /\bi (learned|remember|discovered|realized|noticed)\b/i,
+  /\bmy (journey|learning journey|experience|homelab|home lab)\b/i,
+  /\b(i am|i'm) (learning|exploring)\b/i,
+  /\b(last week|today i|recently i)\b/i,
+];
