@@ -18,6 +18,6 @@ export interface AiClient {
    */
   generateImage(
     prompt: string,
-    post?: { topic: string; category: string; keywords: string[] },
+    post?: { topic: string; category: string; keywords?: string[] },
   ): Promise<GeneratedImageAsset | null>;
 }
