@@ -31,47 +31,59 @@ export const FORBIDDEN_PHRASES: string[] = [
   'when i first heard',
   "i've been diving",
   'i used to think',
+  '#opentowork',
+  'open to work',
+  'looking for work',
+  'looking for opportunities',
+  'dms open',
+  'open to opportunities',
+  'hire me',
 ];
 
 /** Generic hashtags to avoid unless truly relevant (SPEC section 61). */
-export const GENERIC_HASHTAG_BLACKLIST: string[] = [
+export const GENERIC_HASHTAGS: string[] = [
+  '#tech',
   '#technology',
-  '#success',
-  '#business',
-  '#motivation',
-  '#future',
   '#innovation',
-  '#hustle',
+  '#success',
+  '#motivation',
+  '#leadership',
+  '#growth',
+  '#digitaltransformation',
+  '#future',
+  '#ai',
 ];
 
-export const ALL_CONTENT_TYPES: ContentType[] = [
-  'technical_explanation',
-  'comparison',
-  'common_mistake',
-  'architecture',
-  'troubleshooting',
-  'learning_in_public',
-  'project_insight',
-  'concept_breakdown',
-  'interview_concept',
-  'question_discussion',
-  'mini_case_study',
-];
-
-/** Phrases that imply fabricated professional experience (SPEC section 59). */
-export const FABRICATED_EXPERIENCE_PATTERNS: RegExp[] = [
-  /\bi (deployed|built|shipped|managed|led|architected)\b.{0,40}\b(clients?|enterprise|production|customers?)\b/i,
-  /\bmy (clients?|company|team) (relies?|depends?) on\b/i,
-  /\bcertified (aws|azure|gcp|kubernetes|ckad|cka)\b/i,
-  /\bwhen i worked at\b/i,
-  /\bduring my \d+ years? of experience\b/i,
-];
-
-/** Memoir-style openings that underperform vs a general technical explainer. */
-export const FIRST_PERSON_MEMOIR_PATTERNS: RegExp[] = [
-  /\bwhen i\b/i,
-  /\bi first (started|heard|learned|saw|thought)\b/i,
-  /\bi['’]ve been (diving|exploring|learning|looking)\b/i,
-  /\bi admit i\b/i,
-  /\bwhat i learned\b/i,
-];
+/**
+ * Maps a content type to its preferred writing-format skeleton index (SPEC
+ * section 18). Format names live in promptBuilder (Format A-E) so the
+ * pairing can be tuned there without touching the pipeline.
+ */
+export function formatHintForContentType(contentType: ContentType): string {
+  switch (contentType) {
+    case 'technical_explanation':
+      return 'Format A';
+    case 'comparison':
+      return 'Format C';
+    case 'common_mistake':
+      return 'Format B';
+    case 'architecture':
+      return 'Format A';
+    case 'troubleshooting':
+      return 'Format D';
+    case 'learning_in_public':
+      return 'Format E';
+    case 'project_insight':
+      return 'Format A';
+    case 'concept_breakdown':
+      return 'Format A';
+    case 'interview_concept':
+      return 'Format B';
+    case 'question_discussion':
+      return 'Format C';
+    case 'mini_case_study':
+      return 'Format D';
+    default:
+      return 'Format A';
+  }
+}
