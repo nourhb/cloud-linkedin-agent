@@ -32,10 +32,10 @@ export class LinkedinPublisher implements LinkedInPublisher {
   async publishPost(post: GeneratedPost, image?: PublishableImage): Promise<PublishResult> {
     const accessToken = this.config.linkedin.accessToken;
     if (!accessToken) {
-      throw new ClassifiedError('LINKEDIN_AUTH_ERROR', 'LINKEDIN_ACCESS_TOKEN is not configured.', {
-        retryable: false,
-      });
+      return { success: false, error: 'LINKEDIN_ACCESS_TOKEN is not configured.', errorCategory: 'LINKEDIN_AUTH_ERROR' };
     }
+
+    const commentary = buildCommentary(post.hook, post.body, post.hashtags);
 
     try {
       const authorUrn = await this.getAuthorUrnCached();
@@ -44,31 +44,32 @@ export class LinkedinPublisher implements LinkedInPublisher {
       if (image) {
         logger.info('Uploading post image to LinkedIn');
         const initialized = await initializeImageUpload({
+          authorUrn,
           accessToken,
-          ownerUrn: authorUrn,
-          version: this.config.linkedin.version,
+          apiVersion: this.config.linkedin.apiVersion,
         });
         await uploadImageBytes({
           uploadUrl: initialized.uploadUrl,
-          accessToken,
-          data: image.data,
+          bytes: image.bytes,
           mimeType: image.mimeType,
+          accessToken,
         });
         imageUrn = initialized.imageUrn;
       }
 
       const result = await createPost({
-        accessToken,
         authorUrn,
-        commentary: buildCommentary(post),
-        version: this.config.linkedin.version,
-        ...(imageUrn ? { imageUrn } : {}),
+        commentary,
+        accessToken,
+        apiVersion: this.config.linkedin.apiVersion,
+        imageUrn,
+        imageTitle: image?.altText,
       });
 
       return {
+        success: true,
         linkedinPostId: result.postUrn,
         publishedAt: new Date().toISOString(),
-        imageUsed: Boolean(imageUrn),
       };
     } catch (error) {
       if (error instanceof ClassifiedError) {
