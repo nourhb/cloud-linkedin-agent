@@ -17,7 +17,12 @@ export class GeminiClient implements AiClient {
   private readonly fallbackModel: string;
   private readonly imageModel: string;
 
-  constructor(apiKey: string, model: string, fallbackModel: string, imageModel: string) {
+  constructor(
+    apiKey: string,
+    model: string,
+    imageModel: string,
+    fallbackModel = 'gemini-2.0-flash',
+  ) {
     this.client = new GoogleGenAI({ apiKey });
     this.model = model;
     this.fallbackModel = fallbackModel;
@@ -28,15 +33,16 @@ export class GeminiClient implements AiClient {
     try {
       return await this.generateJsonWithModel(this.model, systemPrompt, userPrompt);
     } catch (error) {
-      if (this.fallbackModel && this.fallbackModel !== this.model) {
-        logger.warn('Primary Gemini model failed, retrying with fallback model', {
+      const classified = error instanceof ClassifiedError ? error : classifyGeminiError(error);
+      if (classified.retryable && this.fallbackModel && this.fallbackModel !== this.model) {
+        logger.warn('Primary Gemini model failed, trying fallback', {
           model: this.model,
-          fallbackModel: this.fallbackModel,
-          error: describeError(error),
+          fallback: this.fallbackModel,
+          category: classified.category,
         });
         return this.generateJsonWithModel(this.fallbackModel, systemPrompt, userPrompt);
       }
-      throw error;
+      throw classified;
     }
   }
 
@@ -52,104 +58,124 @@ export class GeminiClient implements AiClient {
         config: {
           systemInstruction: systemPrompt,
           responseMimeType: 'application/json',
-          responseJsonSchema: GENERATED_POST_SCHEMA,
+          responseSchema: GENERATED_POST_SCHEMA,
+          temperature: 0.9,
         },
       });
 
       const text = response.text;
       if (!text) {
-        throw new Error('Gemini response contained no text');
+        throw new ClassifiedError('AI_INVALID_RESPONSE', 'Gemini response contained no text content.');
       }
       return text;
     } catch (error) {
+      if (error instanceof ClassifiedError) throw error;
       throw classifyGeminiError(error);
     }
   }
 
-  /**
-   * Generates an illustration with the Gemini image model. If generation
-   * fails or returns no image, returns null so the caller publishes the
-   * post text-only. No fallback photo is ever substituted, so a published
-   * image is always the freshly generated one.
-   */
   async generateImage(
     prompt: string,
-    post?: { topic: string; category: string },
+    post: { topic: string; category: string; keywords?: string[] } = {
+      topic: 'Cloud infrastructure',
+      category: 'Cloud Computing',
+    },
   ): Promise<GeneratedImageAsset | null> {
     void post;
     try {
-      const response = await this.client.models.generateContent({
-        model: this.imageModel,
-        contents: prompt,
-      });
-
-      const parts = response.candidates?.[0]?.content?.parts ?? [];
-      const imagePart = parts.find(
-        (part): part is { inlineData: { data: string; mimeType: string } } =>
-          Boolean(part.inlineData?.data),
-      );
-
-      if (!imagePart) {
-        const textPart = parts.find((part) => part.text)?.text;
-        throw new Error(
-          `Gemini image model returned no image${textPart ? `: ${textPart.slice(0, 200)}` : ''}`,
-        );
-      }
-
-      const mimeType = normalizeImageMimeType(imagePart.inlineData.mimeType);
-      return {
-        bytes: Buffer.from(imagePart.inlineData.data, 'base64'),
-        mimeType,
-      };
+      return await this.generateWithGeminiImage(prompt);
     } catch (error) {
       logger.warn('AI image generation failed; no image will be used', {
-        error: describeError(error),
+        imageModel: this.imageModel,
+        error: error instanceof Error ? error.message.slice(0, 180) : String(error).slice(0, 180),
       });
       return null;
     }
   }
+
+  private async generateWithGeminiImage(prompt: string): Promise<GeneratedImageAsset> {
+    const response = await this.client.models.generateContent({
+      model: this.imageModel,
+      contents: prompt,
+      config: {
+        responseModalities: ['IMAGE', 'TEXT'],
+      },
+    });
+
+    const parts = response.candidates?.[0]?.content?.parts ?? [];
+    for (const part of parts) {
+      const inline = part.inlineData;
+      if (!inline?.data) continue;
+      return {
+        bytes: Buffer.from(inline.data, 'base64'),
+        mimeType: normalizeImageMime(inline.mimeType),
+      };
+    }
+
+    throw new ClassifiedError('AI_INVALID_RESPONSE', 'Gemini image response contained no image data.');
+  }
 }
 
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function normalizeImageMime(mimeType: string | undefined): GeneratedImageAsset['mimeType'] {
+  if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') return 'image/jpeg';
+  if (mimeType === 'image/gif') return 'image/gif';
+  return 'image/png';
 }
 
-/**
- * Maps an API/SDK error to a ClassifiedError category (SPEC section 45):
- * - 401/403 -> fatal (bad API key; retrying will not help)
- * - 429 -> quota (quota exhausted)
- * - 5xx / network failures -> retryable
- */
 function classifyGeminiError(error: unknown): ClassifiedError {
-  if (error instanceof ClassifiedError) {
-    return error;
-  }
-  const message = describeError(error);
-  const status = extractStatus(error);
+  const message = error instanceof Error ? error.message : String(error);
+  const lower = message.toLowerCase();
 
-  if (status === 401 || status === 403) {
-    return new ClassifiedError('fatal', `Gemini authentication failed: ${message}`);
+  if (
+    lower.includes('429') ||
+    lower.includes('rate limit') ||
+    lower.includes('quota') ||
+    lower.includes('resource_exhausted')
+  ) {
+    return new ClassifiedError('AI_RATE_LIMIT', `Gemini rate limit/quota error: ${message}`, {
+      retryable: true,
+      cause: error,
+    });
   }
-  if (status === 429) {
-    return new ClassifiedError('quota', `Gemini quota exhausted: ${message}`);
-  }
-  if (status !== undefined && status >= 500) {
-    return new ClassifiedError('retryable', `Gemini server error: ${message}`);
-  }
-  return new ClassifiedError('retryable', `Gemini request failed: ${message}`);
-}
 
-function extractStatus(error: unknown): number | undefined {
-  if (error && typeof error === 'object' && 'status' in error) {
-    const status = (error as { status?: unknown }).status;
-    return typeof status === 'number' ? status : undefined;
+  if (
+    lower.includes('503') ||
+    lower.includes('unavailable') ||
+    lower.includes('high demand') ||
+    lower.includes('overloaded')
+  ) {
+    return new ClassifiedError('AI_NETWORK_ERROR', `Gemini temporarily unavailable: ${message}`, {
+      retryable: true,
+      cause: error,
+    });
   }
-  return undefined;
-}
 
-function normalizeImageMimeType(mimeType: string): GeneratedImageAsset['mimeType'] {
-  if (mimeType === 'image/png' || mimeType === 'image/jpeg' || mimeType === 'image/webp') {
-    return mimeType;
+  if (
+    lower.includes('401') ||
+    lower.includes('403') ||
+    lower.includes('api key') ||
+    lower.includes('unauthorized')
+  ) {
+    return new ClassifiedError('AI_AUTH_ERROR', `Gemini authentication error: ${message}`, {
+      retryable: false,
+      cause: error,
+    });
   }
-  throw new Error(`Unsupported generated image MIME type: ${mimeType}`);
+
+  if (
+    lower.includes('network') ||
+    lower.includes('fetch failed') ||
+    lower.includes('econnreset') ||
+    lower.includes('timeout')
+  ) {
+    return new ClassifiedError('AI_NETWORK_ERROR', `Gemini network error: ${message}`, {
+      retryable: true,
+      cause: error,
+    });
+  }
+
+  return new ClassifiedError('UNKNOWN_ERROR', `Gemini request failed: ${message}`, {
+    retryable: true,
+    cause: error,
+  });
 }
