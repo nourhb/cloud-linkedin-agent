@@ -1,6 +1,6 @@
 export interface GeneratedImageAsset {
   bytes: Buffer;
-  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+  mimeType: 'image/png' | 'image/jpeg' | 'image/gif';
 }
 
 /** Common interface implemented by both the real Gemini client and the mock. */
@@ -18,6 +18,6 @@ export interface AiClient {
    */
   generateImage(
     prompt: string,
-    post?: { topic: string; category: string },
+    post?: { topic: string; category: string; keywords: string[] },
   ): Promise<GeneratedImageAsset | null>;
 }
