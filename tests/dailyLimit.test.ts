@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countPublishedOnLocalDay, localDayKey } from '../src/workflow.js';
+import { countPublishedOnLocalDay, localDayKey, shouldSkipForMinimumInterval } from '../src/workflow.js';
 import type { StoredPost } from '../src/types.js';
 
 function post(publishedAt: string): StoredPost {
@@ -36,3 +36,4 @@ describe('daily post limit', () => {
     expect(countPublishedOnLocalDay(posts, 'America/Toronto', now)).toBe(1);
   });
 });
+describe('minimum post interval', () => { it('skips when the last post was 2 local days ago', () => { const result = shouldSkipForMinimumInterval([post('2026-12-20T14:00:00Z')], 'America/Toronto', new Date('2026-12-22T14:00:00Z')); expect(result.daysSinceLastPost).toBe(2); expect(result.skip).toBe(true); }); it('proceeds when the last post was 3 local days ago', () => { const result = shouldSkipForMinimumInterval([post('2026-12-20T14:00:00Z')], 'America/Toronto', new Date('2026-12-23T14:00:00Z')); expect(result.daysSinceLastPost).toBe(3); expect(result.skip).toBe(false); }); it('uses the external anchor when there are no agent posts', () => { expect(shouldSkipForMinimumInterval([], 'America/Toronto', new Date('2026-12-19T14:00:00Z')).skip).toBe(true); expect(shouldSkipForMinimumInterval([], 'America/Toronto', new Date('2026-12-20T14:00:00Z')).skip).toBe(false); }); });
