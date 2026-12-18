@@ -2260,5 +2260,15 @@
     "publicationAttempts": 0,
     "dryRun": true,
     "error": "Skipped: last post was 0 local days ago, minimum interval is 3 days"
+  },
+  {
+    "runId": "run_20261218183337_660",
+    "startedAt": "2026-12-18T18:33:37.802Z",
+    "completedAt": "2026-12-18T18:33:37.820Z",
+    "status": "skipped",
+    "generationAttempts": 0,
+    "publicationAttempts": 0,
+    "dryRun": true,
+    "error": "Skipped: last post was 1 local days ago, minimum interval is 3 days"
   }
 ]
