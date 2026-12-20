@@ -2280,5 +2280,17 @@
     "publicationAttempts": 0,
     "dryRun": true,
     "error": "Skipped: last post was 2 local days ago, minimum interval is 3 days"
+  },
+  {
+    "runId": "run_20261220180541_718",
+    "startedAt": "2026-12-20T18:05:41.856Z",
+    "completedAt": "2026-12-20T18:05:44.895Z",
+    "status": "dry_run",
+    "topic": "React rendering performance basics",
+    "category": "Development",
+    "contentType": "question_discussion",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
