@@ -2292,5 +2292,17 @@
     "generationAttempts": 1,
     "publicationAttempts": 0,
     "dryRun": true
+  },
+  {
+    "runId": "run_20261221215509_511",
+    "startedAt": "2026-12-21T21:55:09.650Z",
+    "completedAt": "2026-12-21T21:55:14.747Z",
+    "status": "dry_run",
+    "topic": "React rendering performance basics",
+    "category": "Development",
+    "contentType": "technical_explanation",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
