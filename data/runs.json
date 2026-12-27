@@ -2364,5 +2364,17 @@
     "generationAttempts": 1,
     "publicationAttempts": 0,
     "dryRun": true
+  },
+  {
+    "runId": "run_20261227184015_449",
+    "startedAt": "2026-12-27T18:40:15.016Z",
+    "completedAt": "2026-12-27T18:40:16.981Z",
+    "status": "dry_run",
+    "topic": "Kubernetes requests and limits explained",
+    "category": "Containers",
+    "contentType": "comparison",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
