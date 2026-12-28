@@ -2376,5 +2376,17 @@
     "generationAttempts": 1,
     "publicationAttempts": 0,
     "dryRun": true
+  },
+  {
+    "runId": "run_20261228233646_896",
+    "startedAt": "2026-12-28T23:36:46.248Z",
+    "completedAt": "2026-12-28T23:36:47.997Z",
+    "status": "dry_run",
+    "topic": "Right-sizing EC2 instances without downtime",
+    "category": "AWS",
+    "contentType": "technical_explanation",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
