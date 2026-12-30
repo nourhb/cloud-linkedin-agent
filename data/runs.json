@@ -2400,5 +2400,17 @@
     "generationAttempts": 1,
     "publicationAttempts": 0,
     "dryRun": true
+  },
+  {
+    "runId": "run_20261230203052_683",
+    "startedAt": "2026-12-30T20:30:52.290Z",
+    "completedAt": "2026-12-30T20:30:54.188Z",
+    "status": "dry_run",
+    "topic": "React rendering performance basics",
+    "category": "Development",
+    "contentType": "project_insight",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
