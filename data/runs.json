@@ -2412,5 +2412,17 @@
     "generationAttempts": 1,
     "publicationAttempts": 0,
     "dryRun": true
+  },
+  {
+    "runId": "run_20261231204546_095",
+    "startedAt": "2026-12-31T20:45:46.715Z",
+    "completedAt": "2026-12-31T20:45:51.596Z",
+    "status": "dry_run",
+    "topic": "Kubernetes liveness vs readiness probes",
+    "category": "Containers",
+    "contentType": "common_mistake",
+    "generationAttempts": 1,
+    "publicationAttempts": 0,
+    "dryRun": true
   }
 ]
